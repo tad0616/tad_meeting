@@ -73,12 +73,9 @@ foreach ($meeting_data as $data) {
         $pdf->Ln(2);
     }
 }
-// $filename = iconv('UTF-8', 'Big5', $filename);
-// $pdf->Output(" {$filename}.pdf", 'D');
-$tmp_dir = XOOPS_ROOT_PATH . '/uploads/tad_meeting/tmp';
-if (!is_dir($tmp_dir)) {
-    mkdir($tmp_dir, 0755, true);
+// 直接串流下載，不落地寫入公開目錄
+while (ob_get_level() > 0) {
+    ob_end_clean();
 }
-$pdf->Output("{$tmp_dir}/{$filename}.pdf", 'F');
-header('location: ' . XOOPS_URL . '/uploads/tad_meeting/tmp/' . rawurlencode($filename) . '.pdf');
+$pdf->Output("{$filename}.pdf", 'D');
 exit;

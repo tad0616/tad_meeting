@@ -153,8 +153,8 @@ function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     //取得分類資料(tad_meeting_cate)
     $tad_meeting_cate_arr = get_tad_meeting_cate($tad_meeting_cate_sn);
 
-    //標題等欄位於樣板以 |escape 輸出；備註維持 displayTarea（富文字政策待使用者決定）
-    $tad_meeting_note = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
+    //標題等欄位於樣板以 |escape 輸出；備註採純文字跳脫＋換行
+    $tad_meeting_note_html = nl2br(htmlspecialchars((string) $tad_meeting_note, ENT_QUOTES, 'UTF-8'));
 
     $xoopsTpl->assign('tad_meeting_title', $tad_meeting_title);
     $xoopsTpl->assign('tad_meeting_cate_sn', $tad_meeting_cate_sn);
@@ -162,7 +162,7 @@ function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $xoopsTpl->assign('tad_meeting_datetime', $tad_meeting_datetime);
     $xoopsTpl->assign('tad_meeting_place', $tad_meeting_place);
     $xoopsTpl->assign('tad_meeting_chairman', $tad_meeting_chairman);
-    $xoopsTpl->assign('tad_meeting_note', nl2br($tad_meeting_note));
+    $xoopsTpl->assign('tad_meeting_note', $tad_meeting_note_html);
 
     if ($tad_meeting_adm or $create_meeting) {
         tad_meeting_delete_confirm('delete_tad_meeting_func', 'index.php?op=delete_tad_meeting&tad_meeting_sn=', 'tad_meeting_sn');
@@ -209,8 +209,8 @@ function list_tad_meeting()
             $$k = $v;
         }
 
-        //標題等欄位於樣板以 |escape 輸出；備註維持 displayTarea（富文字政策待使用者決定）
-        $tad_meeting_note = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
+        //標題等欄位於樣板以 |escape 輸出；備註採純文字跳脫＋換行
+        $tad_meeting_note = nl2br(htmlspecialchars((string) $tad_meeting_note, ENT_QUOTES, 'UTF-8'));
 
         $all_content[$i]['tad_meeting_sn']         = $tad_meeting_sn;
         $all_content[$i]['tad_meeting_title']      = $tad_meeting_title;

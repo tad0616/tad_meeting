@@ -24,6 +24,7 @@ function xoops_module_update_tad_meeting($module, $old_version)
     Update::chk_go_fc_tag();
     Update::chk_go_permission();
     Update::add_files_center_index();
+    Update::upgrade_schema_and_indexes();
 
     return true;
 }

@@ -1,3 +1,11 @@
+tad_meeting 3.3 (Released 2026-12-10)
+====================================
+1. Added support for PHP 8.3–8.5 and XOOPS 2.5.11/2.7.x; updated minimum requirements to PHP 8.3 and XOOPS 2.5.11
+2. Hardened security across deletion, permission checks, AJAX sorting, XSS escaping, and parameterized database queries
+3. Changed PDF and Word meeting exports to stream directly without writing temporary files, with sanitized filenames
+4. Updated frontend and backend templates for Bootstrap 5 and improved accessibility and color contrast
+5. Optimized database tables to InnoDB, utf8mb4, aligned column types, and added query indexes
+
 tad_meeting 3.2 (Released 2025-11-04)
 ====================================
 1. Added tad_meeting_files_center index to improve read speed

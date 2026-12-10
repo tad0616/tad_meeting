@@ -118,4 +118,107 @@ class Update
         $xoopsDB->queryF($del_sql);
         return true;
     }
+
+    /**
+     * 升級資料表引擎為 InnoDB、字元集為 utf8mb4，對齊關聯欄位型別並補齊查詢索引（可安全重跑）
+     * @return bool
+     */
+    public static function upgrade_schema_and_indexes()
+    {
+        global $xoopsDB;
+
+        $tables = [
+            'tad_meeting',
+            'tad_meeting_cate',
+            'tad_meeting_data',
+            'tad_meeting_files_center',
+        ];
+
+        // 1. 轉換引擎為 InnoDB 並統一字元集為 utf8mb4
+        foreach ($tables as $base) {
+            $table = $xoopsDB->prefix($base);
+            $sql   = 'SELECT `ENGINE`, `TABLE_COLLATION`
+                FROM INFORMATION_SCHEMA.TABLES
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?';
+            $res   = Utility::query($sql, 's', [$table]);
+            if (!$res) {
+                continue;
+            }
+            list($engine, $collation) = $xoopsDB->fetchRow($res) ?: ['', ''];
+            if ('' === (string) $engine) {
+                continue;
+            }
+            if ('InnoDB' !== $engine || 0 !== strpos((string) $collation, 'utf8mb4_')) {
+                $xoopsDB->queryF("ALTER TABLE `{$table}` ENGINE=InnoDB CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            }
+        }
+
+        // 2. 擴大外鍵欄位型別與主表一致（僅向下相容擴大，不截斷既有資料）
+        $column_upgrades = [
+            [
+                'table'  => $xoopsDB->prefix('tad_meeting'),
+                'column' => 'tad_meeting_cate_sn',
+                'from'   => 'tinyint',
+                'ddl'    => "MODIFY COLUMN `tad_meeting_cate_sn` SMALLINT(5) UNSIGNED NOT NULL DEFAULT '0' COMMENT '會議類別'",
+            ],
+            [
+                'table'  => $xoopsDB->prefix('tad_meeting_files_center'),
+                'column' => 'col_sn',
+                'from'   => 'smallint',
+                'ddl'    => "MODIFY COLUMN `col_sn` MEDIUMINT(9) UNSIGNED NOT NULL DEFAULT 0 COMMENT '欄位編號'",
+            ],
+        ];
+
+        foreach ($column_upgrades as $col) {
+            $sql = 'SELECT `DATA_TYPE`
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?';
+            $res = Utility::query($sql, 'ss', [$col['table'], $col['column']]);
+            if (!$res) {
+                continue;
+            }
+            list($data_type) = $xoopsDB->fetchRow($res) ?: [''];
+            if (strtolower((string) $data_type) === $col['from']) {
+                $xoopsDB->queryF("ALTER TABLE `{$col['table']}` {$col['ddl']}");
+            }
+        }
+
+        // 3. 補齊常用查詢複合索引（不存在時才建立）
+        $indexes = [
+            [
+                'table' => $xoopsDB->prefix('tad_meeting'),
+                'name'  => 'idx_cate_datetime',
+                'cols'  => '(`tad_meeting_cate_sn`, `tad_meeting_datetime`)',
+            ],
+            [
+                'table' => $xoopsDB->prefix('tad_meeting'),
+                'name'  => 'idx_datetime',
+                'cols'  => '(`tad_meeting_datetime`)',
+            ],
+            [
+                'table' => $xoopsDB->prefix('tad_meeting_cate'),
+                'name'  => 'idx_parent_sort',
+                'cols'  => '(`tad_meeting_cate_parent_sn`, `tad_meeting_cate_sort`)',
+            ],
+            [
+                'table' => $xoopsDB->prefix('tad_meeting_data'),
+                'name'  => 'idx_meeting_sort',
+                'cols'  => '(`tad_meeting_sn`, `tad_meeting_data_sort`, `tad_meeting_data_date`)',
+            ],
+            [
+                'table' => $xoopsDB->prefix('tad_meeting_data'),
+                'name'  => 'idx_uid_date',
+                'cols'  => '(`tad_meeting_data_uid`, `tad_meeting_data_date`)',
+            ],
+        ];
+
+        foreach ($indexes as $idx) {
+            $res = $xoopsDB->queryF("SHOW INDEX FROM `{$idx['table']}` WHERE Key_name = '{$idx['name']}'");
+            if ($res && 0 === $xoopsDB->getRowsNum($res)) {
+                $xoopsDB->queryF("ALTER TABLE `{$idx['table']}` ADD INDEX `{$idx['name']}` {$idx['cols']}");
+            }
+        }
+
+        return true;
+    }
 }

@@ -4,7 +4,8 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADMEETIN_NAME;
-$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '3.2.0-Stable' : '3.2';
+$xoops_ver             = defined('XOOPS_VERSION') ? preg_replace('/^XOOPS\s+/i', '', XOOPS_VERSION) : '0';
+$modversion['version'] = version_compare($xoops_ver, '2.5.11', '>=') ? '3.3.0-Stable' : '3.3';
 $modversion['description'] = _MI_TADMEETIN_DESC;
 $modversion['author']      = _MI_TADMEETIN_AUTHOR;
 $modversion['credits']     = _MI_TADMEETIN_CREDITS;
@@ -14,14 +15,14 @@ $modversion['image']       = 'images/logo.png';
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2025-11-04';
+$modversion['release_date']        = '2026-12-10'; // release: 2026-12-10 v3.3
 $modversion['module_website_url']  = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADMEETIN_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
 $modversion['author_website_url']  = 'https://tad0616.net';
 $modversion['author_website_name'] = _MI_TADMEETIN_AUTHOR_WEB;
-$modversion['min_php']             = '7.3';
-$modversion['min_xoops']           = '2.5.10';
+$modversion['min_php']             = '8.3';
+$modversion['min_xoops']           = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [

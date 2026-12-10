@@ -71,8 +71,8 @@ function tad_meeting_perm_cate_ids($perm_name)
 //清理匯出檔名，避免路徑字元影響寫入路徑
 function tad_meeting_safe_filename($filename, $fallback = 'meeting')
 {
-    $filename = preg_replace('/[\\\/:*?"<>|\x00-\x1F]/u', '-', (string) $filename);
-    $filename = trim(str_replace(' ', '', $filename), '.');
+    $filename = preg_replace('#[\\\\/:*?"<>|\x00-\x1F]#u', '-', (string) $filename);
+    $filename = trim(str_replace(' ', '', (string) $filename), '.');
     $filename = mb_substr($filename, 0, 100);
 
     return '' === $filename ? $fallback : $filename;
@@ -409,8 +409,8 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
             $uid_name = \XoopsUser::getUnameFromId($tad_meeting_data_uid, 0);
         }
 
-        //標題於樣板以 |escape 輸出；內容維持 displayTarea（富文字政策待使用者決定）
-        $tad_meeting_data_content_html = $myts->displayTarea($tad_meeting_data_content, 0, 1, 0, 1, 1);
+        //標題於樣板以 |escape 輸出；內容採純文字跳脫＋換行
+        $tad_meeting_data_content_html = nl2br(htmlspecialchars((string) $tad_meeting_data_content, ENT_QUOTES, 'UTF-8'));
 
         $all_content[$i]['tad_meeting_data_sn']           = $tad_meeting_data_sn;
         $all_content[$i]['tad_meeting_data_unit']         = $tad_meeting_data_unit;

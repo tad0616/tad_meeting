@@ -91,17 +91,16 @@ foreach ($meeting_data as $i => $data) {
     $section->addTextBreak(1);
 }
 
-//內容設定（檔名已於上方清理路徑字元）
-$objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($PHPWord, 'Word2007');
-header('Cache-Control: max-age=0');
-header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-header('Content-Disposition: attachment;filename="' . $filename . '.docx"');
-
-// $objWriter->save('php://output');
-$tmp_dir = XOOPS_ROOT_PATH . '/uploads/tad_meeting/tmp';
-if (!is_dir($tmp_dir)) {
-    mkdir($tmp_dir, 0755, true);
+// 直接串流下載，不落地寫入公開目錄（檔名已於上方清理路徑字元）
+$objWriter      = \PhpOffice\PhpWord\IOFactory::createWriter($PHPWord, 'Word2007');
+$ascii_filename = preg_replace('/[^\x20-\x7E]/', '_', $filename);
+$ascii_filename = trim((string) $ascii_filename, '_') ?: 'meeting';
+while (ob_get_level() > 0) {
+    ob_end_clean();
 }
-$objWriter->save("{$tmp_dir}/{$filename}.docx");
-header('location: ' . XOOPS_URL . '/uploads/tad_meeting/tmp/' . rawurlencode($filename) . '.docx');
+header('Cache-Control: private, max-age=0, must-revalidate');
+header('Pragma: public');
+header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+header('Content-Disposition: attachment; filename="' . $ascii_filename . '.docx"; filename*=UTF-8\'\'' . rawurlencode($filename . '.docx'));
+$objWriter->save('php://output');
 exit;
