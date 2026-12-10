@@ -11,6 +11,21 @@
                 </div>
             </div>
 
+            <!--父分類-->
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label text-sm-end" for="tad_meeting_cate_parent_sn">
+                    <{$smarty.const._MA_TADMEETIN_TAD_MEETING_CATE_PARENT_SN}>
+                </label>
+                <div class="col-sm-9">
+                    <select name="tad_meeting_cate_parent_sn" id="tad_meeting_cate_parent_sn" class="form-select">
+                        <option value="0" <{if ($tad_meeting_cate_parent_sn|default:0) == 0}>selected<{/if}>><{$smarty.const._MA_TADMEETIN_TOP_CATE}></option>
+                        <{foreach from=$parent_cate_options|default:[] item=pcate}>
+                            <option value="<{$pcate.tad_meeting_cate_sn|escape}>" <{if ($tad_meeting_cate_parent_sn|default:0) == $pcate.tad_meeting_cate_sn}>selected<{/if}>><{$pcate.tad_meeting_cate_title|escape}></option>
+                        <{/foreach}>
+                    </select>
+                </div>
+            </div>
+
             <!--分類說明-->
             <div class="row mb-3">
                 <label class="col-sm-3 col-form-label text-sm-end" for="tad_meeting_cate_desc">

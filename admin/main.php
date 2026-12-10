@@ -230,8 +230,23 @@ function tad_meeting_cate_form($tad_meeting_cate_sn = '')
     $tad_meeting_cate_sn = !isset($DBV['tad_meeting_cate_sn']) ? $tad_meeting_cate_sn : $DBV['tad_meeting_cate_sn'];
     $xoopsTpl->assign('tad_meeting_cate_sn', $tad_meeting_cate_sn);
     //設定 tad_meeting_cate_parent_sn 欄位的預設值
-    $tad_meeting_cate_parent_sn = !isset($DBV['tad_meeting_cate_parent_sn']) ? '' : $DBV['tad_meeting_cate_parent_sn'];
+    $tad_meeting_cate_parent_sn = !isset($DBV['tad_meeting_cate_parent_sn']) ? 0 : (int) $DBV['tad_meeting_cate_parent_sn'];
     $xoopsTpl->assign('tad_meeting_cate_parent_sn', $tad_meeting_cate_parent_sn);
+
+    //父分類下拉選項（提供 Ztree 拖曳的鍵盤替代；排除自身與後代避免循環）
+    $all_cates   = get_tad_meeting_cate_all();
+    $exclude_ids = !empty($tad_meeting_cate_sn) ? tad_meeting_cate_descendant_ids((int) $tad_meeting_cate_sn, $all_cates) : [];
+    $parent_opts = [];
+    foreach ($all_cates as $cid => $cinfo) {
+        if (in_array((int) $cid, $exclude_ids, true)) {
+            continue;
+        }
+        $parent_opts[] = [
+            'tad_meeting_cate_sn'    => (int) $cid,
+            'tad_meeting_cate_title' => $cinfo['tad_meeting_cate_title'] ?? '',
+        ];
+    }
+    $xoopsTpl->assign('parent_cate_options', $parent_opts);
     //設定 tad_meeting_cate_title 欄位的預設值
     $tad_meeting_cate_title = !isset($DBV['tad_meeting_cate_title']) ? '' : $DBV['tad_meeting_cate_title'];
     $xoopsTpl->assign('tad_meeting_cate_title', $tad_meeting_cate_title);
@@ -308,6 +323,28 @@ function tad_meeting_cate_form($tad_meeting_cate_sn = '')
 
 }
 
+//取得分類自身及所有後代分類編號（避免父分類形成循環）
+function tad_meeting_cate_descendant_ids($root_sn, $all_cates = null)
+{
+    if (null === $all_cates) {
+        $all_cates = get_tad_meeting_cate_all();
+    }
+    $visited = [(int) $root_sn];
+    $queue   = [(int) $root_sn];
+    while (!empty($queue)) {
+        $curr = array_shift($queue);
+        foreach ($all_cates as $cid => $cinfo) {
+            $cid = (int) $cid;
+            if ((int) ($cinfo['tad_meeting_cate_parent_sn'] ?? 0) === $curr && !in_array($cid, $visited, true)) {
+                $visited[] = $cid;
+                $queue[]   = $cid;
+            }
+        }
+    }
+
+    return $visited;
+}
+
 //自動取得tad_meeting_cate的最新排序
 function tad_meeting_cate_max_sort()
 {
@@ -376,6 +413,11 @@ function update_tad_meeting_cate($tad_meeting_cate_sn = '')
 
     $tad_meeting_cate_sn        = Request::getInt('tad_meeting_cate_sn');
     $tad_meeting_cate_parent_sn = Request::getInt('tad_meeting_cate_parent_sn');
+    //防止將父分類設為自身或自身後代形成循環
+    if ($tad_meeting_cate_parent_sn > 0 && in_array($tad_meeting_cate_parent_sn, tad_meeting_cate_descendant_ids($tad_meeting_cate_sn), true)) {
+        $orig                       = get_tad_meeting_cate($tad_meeting_cate_sn);
+        $tad_meeting_cate_parent_sn = (int) ($orig['tad_meeting_cate_parent_sn'] ?? 0);
+    }
     $tad_meeting_cate_title     = Request::getString('tad_meeting_cate_title');
     $tad_meeting_cate_desc      = Request::getString('tad_meeting_cate_desc');
     $tad_meeting_cate_sort      = Request::getInt('tad_meeting_cate_sort');

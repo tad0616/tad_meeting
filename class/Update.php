@@ -148,8 +148,11 @@ class Update
             if ('' === (string) $engine) {
                 continue;
             }
-            if ('InnoDB' !== $engine || 0 !== strpos((string) $collation, 'utf8mb4_')) {
-                $xoopsDB->queryF("ALTER TABLE `{$table}` ENGINE=InnoDB CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            if ('InnoDB' !== $engine) {
+                $xoopsDB->queryF("ALTER TABLE `{$table}` ENGINE=InnoDB");
+            }
+            if (0 !== strpos((string) $collation, 'utf8mb4_')) {
+                $xoopsDB->queryF("ALTER TABLE `{$table}` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
             }
         }
 

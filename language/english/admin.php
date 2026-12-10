@@ -11,6 +11,8 @@ define('_MA_TADMEETIN_TAD_MEETING_CHAIRMAN', 'Meeting chair');
 define('_MA_TADMEETIN_TAD_MEETING_SN', 'Meeting number');
 define('_MA_TADMEETIN_TAD_MEETING_NOTE', 'Related Supplement');
 define('_MA_TADMEETIN_TAD_MEETING_CATE_TITLE', 'Category title');
+define('_MA_TADMEETIN_TAD_MEETING_CATE_PARENT_SN', 'Parent category');
+define('_MA_TADMEETIN_TOP_CATE', 'None (Top-level)');
 define('_MA_TADMEETIN_TAD_MEETING_CATE_DESC', 'Classification instructions');
 define('_MA_TADMEETIN_TAD_MEETING_CATE_SORT', 'Sort order');
 define('_MA_TADMEETIN_TAD_MEETING_CATE_ENABLE', 'State');
