@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\CategoryHelper;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\Utility;
@@ -109,13 +110,8 @@ function list_tad_meeting($tad_meeting_cate_sn = '')
 
     $where_tad_meeting_cate_sn = !empty($tad_meeting_cate_sn) ? 'where a.tad_meeting_cate_sn=' . (int) $tad_meeting_cate_sn : '';
 
-    $sql = 'select a.*, b.tad_meeting_cate_title from ' . $xoopsDB->prefix('tad_meeting') . ' as a left join ' . $xoopsDB->prefix('tad_meeting_cate') . " as b on a.tad_meeting_cate_sn=b.tad_meeting_cate_sn {$where_tad_meeting_cate_sn} order by a.tad_meeting_sn desc";
-    //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 10, 10);
-    $bar     = $PageBar['bar'];
-    $sql     = $PageBar['sql'];
-    $total   = $PageBar['total'];
-    $result  = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql    = 'select a.*, b.tad_meeting_cate_title from ' . $xoopsDB->prefix('tad_meeting') . ' as a left join ' . $xoopsDB->prefix('tad_meeting_cate') . " as b on a.tad_meeting_cate_sn=b.tad_meeting_cate_sn {$where_tad_meeting_cate_sn} order by a.tad_meeting_sn desc";
+    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $i = 0;
 
@@ -132,10 +128,13 @@ function list_tad_meeting($tad_meeting_cate_sn = '')
     tad_meeting_delete_confirm('delete_tad_meeting_cate_func', 'main.php?op=delete_tad_meeting_cate&tad_meeting_cate_sn=', 'tad_meeting_cate_sn');
     tad_meeting_delete_confirm('delete_tad_meeting_func', "main.php?op=delete_tad_meeting&tad_meeting_cate_sn={$tad_meeting_cate_sn}&g2p={$g2p}&tad_meeting_sn=", 'tad_meeting_sn');
 
+    BootstrapTable::render(false, false, true);
+
     $xoopsTpl->assign('tad_meeting_cate_sn', $tad_meeting_cate_sn);
     $xoopsTpl->assign('all_content', $all_content);
+    $xoopsTpl->assign('meeting_count', count($all_content));
     $xoopsTpl->assign('cate', $cate);
-    $xoopsTpl->assign('bar', $bar);
+    $xoopsTpl->assign('bar', '');
 }
 
 //列出所有tad_meeting_cate資料

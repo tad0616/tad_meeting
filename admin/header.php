@@ -28,6 +28,9 @@ xoops_cp_header();
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm' . ($_SESSION['bootstrap'] ?? '') . '.css');
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+$mod_dir        = $xoopsModule->getVar('dirname');
+$module_css_ver = file_exists(dirname(__DIR__) . '/css/module.css') ? filemtime(dirname(__DIR__) . '/css/module.css') : time();
+$admin_css_ver  = file_exists(dirname(__DIR__) . '/css/admin.css') ? filemtime(dirname(__DIR__) . '/css/admin.css') : time();
+$xoTheme->addStylesheet('modules/' . $mod_dir . '/css/module.css?v=' . $module_css_ver);
+$xoTheme->addStylesheet('modules/' . $mod_dir . '/css/admin.css?v=' . $admin_css_ver);
 $tad_meeting_adm = true;

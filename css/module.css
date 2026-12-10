@@ -1,204 +1,496 @@
-.c {
+/* tad_meeting 模組專屬樣式（modern-clean＋青黛深藍 AAA 高對比） */
+/* 所有規則限定在 .mod-tad-meeting 命名空間內，不污染全站佈景 */
+
+.mod-tad-meeting {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-panel-bg: #f8f9fa;
+    --mod-surface-bg: #ffffff;
+    --mod-muted: #4d4d4d;
+    --mod-text: #1f2937;
+    --mod-border: #dee2e6;
+    --mod-border-soft: #e9ecef;
+    --mod-radius: 0.5rem;
+}
+
+.mod-tad-meeting .c {
     text-align: center;
     vertical-align: middle !important;
 }
 
-.m {
+.mod-tad-meeting .m {
     vertical-align: middle !important;
 }
 
-.n {
+.mod-tad-meeting .n {
     white-space: nowrap;
 }
 
-h1.my,
-h2.my,
-h1>span.my,
-h2>span.my {
-    padding: 0.42857rem;
-    /* 離標題邊框距離 */
+/* 標題層級 */
+.mod-tad-meeting h1.my,
+.mod-tad-meeting h2.my,
+.mod-tad-meeting h1 > span.my,
+.mod-tad-meeting h2 > span.my {
+    margin: 0;
+    padding: 0.25rem 0;
     text-align: left;
-    /* 文字靠左 */
-    font-weight: normal;
-    /* 不要粗體 */
-    font-family: HanWangMingBlack, JfOpenhuninn, 'Noto Sans TC', Mamelon;
-    /* 字型 */
-    color: #213333;
-
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.35;
 }
 
-h3.my,
-h4.my,
-h5.my,
-h3>span.my,
-h4>span.my,
-h5>span.my {
-    padding: 0.42857rem;
-    /* 離標題邊框距離 */
+.mod-tad-meeting h3.my,
+.mod-tad-meeting h4.my,
+.mod-tad-meeting h5.my,
+.mod-tad-meeting h3 > span.my,
+.mod-tad-meeting h4 > span.my,
+.mod-tad-meeting h5 > span.my {
+    margin: 0;
+    padding: 0.25rem 0;
     text-align: left;
-    /* 文字靠左 */
-    font-weight: normal;
-    /* 不要粗體 */
-    font-family: JfOpenhuninn, 'Noto Sans TC', Mamelon;
-    /* 字型 */
-    color: #3d2430;
+    font-weight: 600;
+    color: var(--mod-text);
+    line-height: 1.4;
 }
 
-.my-title {
-    padding: 0.42857rem;
-    /* 離標題邊框距離 */
+.mod-tad-meeting .my-title {
+    padding: 0.25rem 0;
     text-align: left;
-    /* 文字靠左 */
-    font-weight: normal;
-    /* 不要粗體 */
-    font-family: JfOpenhuninn, 'Noto Sans TC', Mamelon;
-    color: #3a322e;
+    font-weight: 600;
+    color: var(--mod-text);
 }
 
-.my-border {
-    padding: 0.85714rem 1.42857rem;
-    border: 0.07143rem solid rgb(225, 225, 225);
-    border-radius: 0.57143rem;
-    background: rgb(245, 245, 245);
-    /* box-shadow: 0px 0px 0.42857rem 0.07143rem rgba(37, 37, 37, 0.2); */
-    margin: 0.71429rem auto;
+/* 低框線頁首與面板 */
+.mod-tad-meeting .tm-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
 }
 
-.my-sm-border {
-    padding: 0.42857rem 0.71429rem 0.57143rem 0.71429rem;
-    border: 0.07143rem solid rgb(225, 225, 225);
-    border-radius: 0.28571rem;
-    background: rgb(245, 245, 245);
-    margin: 0.71429rem auto;
+.mod-tad-meeting .tm-page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 }
 
-ol {
-    list-style-type: decimal;
-    list-style-position: outside;
-    padding-left: 1.42857rem;
+.mod-tad-meeting .tm-panel {
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
 }
 
-ul {
-    list-style-type: disc;
-    list-style-position: outside;
-    padding-left: 1.42857rem;
+.mod-tad-meeting .tm-panel-title {
+    font-weight: 700;
+    color: var(--mod-primary);
+    margin-bottom: 0.625rem;
 }
 
+.mod-tad-meeting .tm-perm-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--mod-text);
+    line-height: 1.7;
+}
+
+.mod-tad-meeting .tm-list-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.mod-tad-meeting .tm-list-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.mod-tad-meeting .tm-count-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--mod-panel-bg);
+    color: var(--mod-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid var(--mod-border);
+}
+
+/* 會議基本資訊格（無多餘粗框線） */
+.mod-tad-meeting .tm-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem 1.25rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+}
+
+.mod-tad-meeting .tm-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.mod-tad-meeting .tm-meta-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--mod-muted);
+}
+
+.mod-tad-meeting .tm-meta-value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--mod-text);
+}
+
+/* 會議備註與匯出工具列 */
+.mod-tad-meeting .tm-note-box {
+    background: #eef4fc;
+    color: #072c6b;
+    border-left: 4px solid var(--mod-primary);
+    border-radius: var(--mod-radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.7;
+}
+
+.mod-tad-meeting .tm-download-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+}
+
+.mod-tad-meeting .tm-orderby-hint {
+    color: var(--mod-muted);
+    font-size: 0.925rem;
+}
+
+.mod-tad-meeting .tm-download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 報告列表（去厚重陰影，改清爽間距與細分隔線） */
+.mod-tad-meeting .tm-report-list {
+    background: var(--mod-surface-bg);
+    border: 1px solid var(--mod-border-soft);
+    border-radius: var(--mod-radius);
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+}
+
+.mod-tad-meeting .tm-report-item {
+    padding: 1.125rem 0;
+    border-bottom: 1px solid var(--mod-border-soft);
+}
+
+.mod-tad-meeting .tm-report-item:first-child {
+    padding-top: 0;
+}
+
+.mod-tad-meeting .tm-report-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.mod-tad-meeting .tm-report-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.625rem;
+}
+
+.mod-tad-meeting .tm-report-meta {
+    font-size: 0.875rem;
+    color: var(--mod-muted);
+    text-align: right;
+}
+
+.mod-tad-meeting .tm-report-body {
+    line-height: 1.75;
+    color: var(--mod-text);
+    padding-left: 0.25rem;
+}
+
+.mod-tad-meeting .tm-report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.mod-tad-meeting .tm-empty-state {
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--mod-muted);
+}
+
+/* 保留舊表單區塊相容 class */
+.mod-tad-meeting .my-border {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--mod-radius);
+    background: var(--mod-panel-bg);
+    margin: 1rem auto;
+}
+
+.mod-tad-meeting .my-sm-border {
+    padding: 0.75rem 1rem;
+    border-radius: var(--mod-radius);
+    background: var(--mod-panel-bg);
+    margin: 0.75rem auto;
+}
+
+/* 清爽低框線表格與 Bootstrap-Table 覆寫 */
+.mod-tad-meeting .tm-table-region {
+    overflow-x: auto;
+    max-inline-size: 100%;
+}
+
+.mod-tad-meeting .bootstrap-table .fixed-table-container {
+    border: 0;
+    border-radius: 0;
+}
+
+.mod-tad-meeting .bootstrap-table .fixed-table-toolbar .search input {
+    min-height: 44px;
+    border-radius: var(--mod-radius);
+    border-color: var(--mod-border);
+}
+
+.mod-tad-meeting .tm-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.mod-tad-meeting .tm-table > thead > tr > th {
+    background-color: var(--mod-panel-bg);
+    color: var(--mod-primary);
+    font-weight: 700;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 2px solid var(--mod-primary);
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+}
+
+.mod-tad-meeting .tm-table > tbody > tr > td {
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--mod-border-soft);
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+    color: var(--mod-text);
+}
+
+.mod-tad-meeting .tm-table > tbody > tr:hover > td {
+    background-color: #f3f6fb;
+}
+
+.mod-tad-meeting .tm-table a:not(.btn) {
+    color: var(--mod-primary);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.mod-tad-meeting .tm-table a:not(.btn):hover {
+    color: var(--mod-primary-hover);
+    text-decoration: underline;
+}
+
+.mod-tad-meeting .tm-action-cell {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+}
+
+/* Tooltip */
 .tooltip-inner {
     max-width: 42.85714rem;
     font-size: 0.95em;
-    background-color: #760c41;
-    box-shadow: 0.14286rem 0.14286rem 0.35714rem 0rem rgba(0, 0, 0, 0.5);
-    line-height: 1.8;
+    background-color: #0a3d91;
+    box-shadow: 0.14286rem 0.14286rem 0.35714rem 0 rgba(0, 0, 0, 0.35);
+    line-height: 1.7;
 }
 
 .tooltip.bs-tooltip-end .tooltip-arrow::before {
-    border-right-color: #760c41 !important;
+    border-right-color: #0a3d91 !important;
 }
 
 .tooltip.bs-tooltip-start .tooltip-arrow::before {
-    border-left-color: #760c41 !important;
+    border-left-color: #0a3d91 !important;
 }
 
 .tooltip.bs-tooltip-bottom .tooltip-arrow::before {
-    border-bottom-color: #760c41 !important;
+    border-bottom-color: #0a3d91 !important;
 }
 
 .tooltip.bs-tooltip-top .tooltip-arrow::before {
-    border-top-color: #760c41 !important;
+    border-top-color: #0a3d91 !important;
 }
 
-.bar {
-    text-align: center;
-    margin: 3em auto;
-}
-
-/* 無障礙 AAA：對比至少 7:1、點擊目標至少 44px、焦點可見 */
-.btn {
-    min-height: 44px;
+/* 無障礙 AAA：按鈕置中、44x44 觸控目標、高對比 >= 7:1、防後台連結覆蓋 */
+.mod-tad-meeting .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    line-height: 1.25;
+    border-radius: 0.375rem;
+    font-weight: 500;
 }
 
-.form-control,
-.form-select {
+.mod-tad-meeting .form-control,
+.mod-tad-meeting .form-select {
     min-height: 44px;
 }
 
-.btn-primary {
-    --bs-btn-bg: #084298;
-    --bs-btn-border-color: #084298;
-    --bs-btn-hover-bg: #073a82;
-    --bs-btn-hover-border-color: #073a82;
-    --bs-btn-active-bg: #063270;
-    --bs-btn-active-border-color: #063270;
-    --bs-btn-disabled-bg: #084298;
-    --bs-btn-disabled-border-color: #084298;
+.mod-tad-meeting .btn-primary,
+.mod-tad-meeting a.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--mod-primary);
+    --bs-btn-border-color: var(--mod-primary);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--mod-primary-hover);
+    --bs-btn-hover-border-color: var(--mod-primary-hover);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #062557;
+    --bs-btn-active-border-color: #062557;
+    color: #ffffff !important;
 }
 
-.btn-danger {
-    --bs-btn-bg: #842029;
-    --bs-btn-border-color: #842029;
-    --bs-btn-hover-bg: #721c24;
-    --bs-btn-hover-border-color: #721c24;
-    --bs-btn-active-bg: #5f171e;
-    --bs-btn-active-border-color: #5f171e;
-    --bs-btn-disabled-bg: #842029;
-    --bs-btn-disabled-border-color: #842029;
+.mod-tad-meeting .btn-danger,
+.mod-tad-meeting a.btn-danger {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #8b0000;
+    --bs-btn-border-color: #8b0000;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #6e0000;
+    --bs-btn-hover-border-color: #6e0000;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #540000;
+    --bs-btn-active-border-color: #540000;
+    color: #ffffff !important;
 }
 
-.btn-success {
+.mod-tad-meeting .btn-success,
+.mod-tad-meeting a.btn-success {
+    --bs-btn-color: #ffffff;
     --bs-btn-bg: #0f5132;
     --bs-btn-border-color: #0f5132;
-    --bs-btn-hover-bg: #0d462b;
-    --bs-btn-hover-border-color: #0d462b;
-    --bs-btn-active-bg: #0b3b24;
-    --bs-btn-active-border-color: #0b3b24;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #0b3f27;
+    --bs-btn-hover-border-color: #0b3f27;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #08301d;
+    --bs-btn-active-border-color: #08301d;
+    color: #ffffff !important;
 }
 
-.btn-secondary {
+.mod-tad-meeting .btn-secondary,
+.mod-tad-meeting a.btn-secondary {
+    --bs-btn-color: #ffffff;
     --bs-btn-bg: #343a40;
     --bs-btn-border-color: #343a40;
-    --bs-btn-hover-bg: #2b3035;
-    --bs-btn-hover-border-color: #2b3035;
-    --bs-btn-active-bg: #23272b;
-    --bs-btn-active-border-color: #23272b;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #23272b;
+    --bs-btn-hover-border-color: #23272b;
+    color: #ffffff !important;
 }
 
-.btn-warning {
+.mod-tad-meeting .btn-warning,
+.mod-tad-meeting a.btn-warning {
     --bs-btn-color: #000000;
+    --bs-btn-bg: #ffc107;
+    --bs-btn-border-color: #e0a800;
     --bs-btn-hover-color: #000000;
-    --bs-btn-active-color: #000000;
-    --bs-btn-disabled-color: #000000;
+    --bs-btn-hover-bg: #ffca2c;
+    --bs-btn-hover-border-color: #d39e00;
+    color: #000000 !important;
 }
 
-.btn-info {
+.mod-tad-meeting .btn-info,
+.mod-tad-meeting a.btn-info {
     --bs-btn-color: #000000;
+    --bs-btn-bg: #5bc0de;
+    --bs-btn-border-color: #46b8da;
     --bs-btn-hover-color: #000000;
-    --bs-btn-active-color: #000000;
-    --bs-btn-disabled-color: #000000;
+    --bs-btn-hover-bg: #74cbe4;
+    --bs-btn-hover-border-color: #31b0d5;
+    color: #000000 !important;
 }
 
-.alert-info {
+.mod-tad-meeting .btn-outline-dark,
+.mod-tad-meeting a.btn-outline-dark {
+    color: #1f2937 !important;
+    border-color: #4b5563;
+}
+
+.mod-tad-meeting .btn-outline-dark:hover,
+.mod-tad-meeting a.btn-outline-dark:hover {
+    color: #ffffff !important;
+    background-color: #1f2937;
+    border-color: #1f2937;
+}
+
+.mod-tad-meeting .alert-info {
     --bs-alert-color: #032830;
 }
 
-.alert-success {
+.mod-tad-meeting .alert-success {
     --bs-alert-color: #051b11;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+.mod-tad-meeting .tm-disabled-hint {
+    font-size: 0.85rem;
+    color: #7a2e0e;
+}
+
+.mod-tad-meeting a:focus-visible,
+.mod-tad-meeting button:focus-visible,
+.mod-tad-meeting input:focus-visible,
+.mod-tad-meeting select:focus-visible,
+.mod-tad-meeting textarea:focus-visible,
+.mod-tad-meeting .tm-table-region:focus-visible {
     outline: 3px solid #000000;
     outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    .mod-tad-meeting * {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }

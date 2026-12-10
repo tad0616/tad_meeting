@@ -32,55 +32,51 @@
 
     <div id="tad_meeting_data_save_msg" role="status" aria-live="polite"></div>
 
-    <div id="tad_meeting_data_sort" class="bg-white" style="padding: 2.14286rem 1.42857rem; margin: 2.14286rem 0rem; box-shadow: 0rem 0rem 0.71429rem gray;">
+    <div id="tad_meeting_data_sort" class="tm-report-list">
         <{foreach from=$all_data_content item=data}>
-            <div id="tr_<{$data.tad_meeting_data_sn|escape}>">
-                <!--報告標題-->
-                <div class="float-end" style="font-size: 0.9rem; color: #244c80;">
-                    <div class="text-end">
-                        <!--處室-->
-                        <{$data.tad_meeting_data_unit|escape}>
-                        <!--職務-->
-                        <{$data.tad_meeting_data_job|escape}>
-                        <!--報告者-->
-                        <{$data.tad_meeting_data_uid_name|escape}>
-                    </div>
-                    <div class="text-end">
-                        <{$data.tad_meeting_data_date|escape}>
+            <article id="tr_<{$data.tad_meeting_data_sn|escape}>" class="tm-report-item">
+                <div class="tm-report-head">
+                    <h3 class="my">
+                        <{$data.number2chinese|escape}><{$smarty.const._MD_TADMEETIN_COMMA}><{$data.tad_meeting_data_title|escape}>
+                    </h3>
+                    <div class="tm-report-meta">
+                        <div>
+                            <{$data.tad_meeting_data_unit|escape}>
+                            <{$data.tad_meeting_data_job|escape}>
+                            <{$data.tad_meeting_data_uid_name|escape}>
+                        </div>
+                        <div><{$data.tad_meeting_data_date|escape}></div>
                     </div>
                 </div>
-                <h3 class="my">
-                    <{$data.number2chinese|escape}><{$smarty.const._MD_TADMEETIN_COMMA}><{$data.tad_meeting_data_title|escape}>
-                </h3>
 
-                <div style="line-height: 1.8; padding: 0.71429rem 0rem 0rem 3.42857rem;">
-<{if $data.tad_meeting_data_content_html|default:false}>
+                <div class="tm-report-body">
+                    <{if $data.tad_meeting_data_content_html|default:false}>
                         <{$data.tad_meeting_data_content_html}>
                     <{else}>
                         <{$smarty.const._MD_TADMEETIN_NONE}>
                     <{/if}>
-                    <{if $tad_meeting_adm or $now_uid==$data.tad_meeting_data_uid}>
-                        <div class="text-end">
-                            <a href="javascript:delete_tad_meeting_data_func(<{$data.tad_meeting_data_sn|escape}>);" class="btn btn-danger" aria-label="<{$smarty.const._TAD_DEL}>：<{$data.tad_meeting_data_title|escape}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
-                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?tad_meeting_sn=<{$tad_meeting_sn|default:''|escape:'url'}>&tad_meeting_data_sn=<{$data.tad_meeting_data_sn|escape:'url'}>#tad_meeting_data_form" class="btn btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>：<{$data.tad_meeting_data_title|escape}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
-                        </div>
-                    <{/if}>
-                    <{if $sort_meeting|default:false}>
-                        <div class="text-end">
-                            <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;margin:0rem 0.28571rem;" alt="" aria-hidden="true">
-                            <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="up" aria-label="<{$smarty.const._TAD_SORTABLE}> ↑：<{$data.tad_meeting_data_title|escape}>">↑</button>
-                            <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="down" aria-label="<{$smarty.const._TAD_SORTABLE}> ↓：<{$data.tad_meeting_data_title|escape}>">↓</button>
-                        </div>
-                    <{/if}>
                     <{$data.list_file}>
                 </div>
-                <hr>
-            </div>
+
+                <{if $tad_meeting_adm or $now_uid==$data.tad_meeting_data_uid or $sort_meeting|default:false}>
+                    <div class="tm-report-actions">
+                        <{if $sort_meeting|default:false}>
+                            <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;" alt="" aria-hidden="true">
+                            <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="up" aria-label="<{$smarty.const._TAD_SORTABLE}> ↑：<{$data.tad_meeting_data_title|escape}>">↑</button>
+                            <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="down" aria-label="<{$smarty.const._TAD_SORTABLE}> ↓：<{$data.tad_meeting_data_title|escape}>">↓</button>
+                        <{/if}>
+                        <{if $tad_meeting_adm or $now_uid==$data.tad_meeting_data_uid}>
+                            <a href="javascript:delete_tad_meeting_data_func(<{$data.tad_meeting_data_sn|escape}>);" class="btn btn-danger" aria-label="<{$smarty.const._TAD_DEL}>：<{$data.tad_meeting_data_title|escape}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
+                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?tad_meeting_sn=<{$tad_meeting_sn|default:''|escape:'url'}>&tad_meeting_data_sn=<{$data.tad_meeting_data_sn|escape:'url'}>#tad_meeting_data_form" class="btn btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>：<{$data.tad_meeting_data_title|escape}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
+                        <{/if}>
+                    </div>
+                <{/if}>
+            </article>
         <{/foreach}>
     </div>
 <{else}>
     <{if $tad_meeting_adm or $create_meeting}>
-        <div class="bg-light p-5 rounded-3 m-3 text-center">
+        <div class="tm-empty-state">
             <h3><{$smarty.const._TAD_EMPTY}></h3>
         </div>
     <{/if}>

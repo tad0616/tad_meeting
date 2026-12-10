@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
@@ -92,7 +93,8 @@ switch ($op) {
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_meeting_adm', $tad_meeting_adm);
-$xoTheme->addStylesheet('modules/tad_meeting/css/module.css');
+$module_css_ver = file_exists(__DIR__ . '/css/module.css') ? filemtime(__DIR__ . '/css/module.css') : time();
+$xoTheme->addStylesheet('modules/tad_meeting/css/module.css?v=' . $module_css_ver);
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------功能函數區--------------*/
@@ -189,12 +191,6 @@ function list_tad_meeting()
     }
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting') . "`{$where} ORDER BY tad_meeting_datetime DESC";
 
-    //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10);
-    $bar     = $PageBar['bar'];
-    $sql     = $PageBar['sql'];
-    $total   = $PageBar['total'];
-
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //取得分類所有資料陣列
@@ -230,9 +226,12 @@ function list_tad_meeting()
         'tad_meeting_sn'
     );
 
-    $xoopsTpl->assign('bar', $bar);
+    BootstrapTable::render(false, false, true);
+
+    $xoopsTpl->assign('bar', '');
     $xoopsTpl->assign('action', 'index.php');
     $xoopsTpl->assign('all_content', $all_content);
+    $xoopsTpl->assign('meeting_count', count($all_content));
     $xoopsTpl->assign('create_meeting', $create_meeting);
 }
 
