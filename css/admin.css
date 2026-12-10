@@ -17,45 +17,45 @@
  * @version::   $Id $
 **/
 #Slideshow_Title {
-  font-size:             20px;
+  font-size:             1.42857rem;
   color:                 #393e41;
-  height:                50px;
-  border-bottom:         1px solid #393e41;
-  margin-bottom:         5px;
-  line-height:           50px;
+  height:                3.57143rem;
+  border-bottom:         0.07143rem solid #393e41;
+  margin-bottom:         0.35714rem;
+  line-height:           3.57143rem;
   background-position:   left top;
   background-repeat:     no-repeat;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
+  /*text-shadow: 0 0.07143rem 0 #eee,
+         0 0.14286rem 0 #e9e9e9,
+         0 0.21429rem 0 #ddd,
+         0 0.28571rem 0 #d9d9d9,
+         0 0.35714rem 0 #ccc,
+         0 0.42857rem 0.07143rem rgba(0,0,0,.1),
+         0 0 0.35714rem rgba(0,0,0,.1),
+         0 0.07143rem 0.21429rem rgba(0,0,0,.3),
+         0 0.21429rem 0.35714rem rgba(0,0,0,.2),
+         0 0.35714rem 0.71429rem rgba(0,0,0,.35),
+         0 0.71429rem 0.71429rem rgba(0,0,0,.2);*/
 }
 .Slideshow_MediumTitle {
-  font-size:             14px;
+  font-size:             1rem;
   color:                 #393e41;
-  /*text-shadow: 0 1px 0 #eee,
-         0 2px 0 #e9e9e9,
-         0 3px 0 #ddd,
-         0 4px 0 #d9d9d9,
-         0 5px 0 #ccc,
-         0 6px 1px rgba(0,0,0,.1),
-         0 0 5px rgba(0,0,0,.1),
-         0 1px 3px rgba(0,0,0,.3),
-         0 3px 5px rgba(0,0,0,.2),
-         0 5px 10px rgba(0,0,0,.35),
-         0 10px 10px rgba(0,0,0,.2);*/
+  /*text-shadow: 0 0.07143rem 0 #eee,
+         0 0.14286rem 0 #e9e9e9,
+         0 0.21429rem 0 #ddd,
+         0 0.28571rem 0 #d9d9d9,
+         0 0.35714rem 0 #ccc,
+         0 0.42857rem 0.07143rem rgba(0,0,0,.1),
+         0 0 0.35714rem rgba(0,0,0,.1),
+         0 0.07143rem 0.21429rem rgba(0,0,0,.3),
+         0 0.21429rem 0.35714rem rgba(0,0,0,.2),
+         0 0.35714rem 0.71429rem rgba(0,0,0,.35),
+         0 0.71429rem 0.71429rem rgba(0,0,0,.2);*/
 }
 /* Index page */
 #Slideshow_Index {
     float:                 left;
-    padding:               0 0 0 60px;
+    padding:               0 0 0 4.28571rem;
     background-image:      url(../images/admin/index.png);
     background-position:   left top;
     background-repeat:     no-repeat;
@@ -63,7 +63,7 @@
 /* Help page */
 #Slideshow_Help {
     float:                 left;
-    padding:               0 0 0 60px;
+    padding:               0 0 0 4.28571rem;
     background-image:      url(../images/admin/help.png);
     background-position:   left top;
     background-repeat:     no-repeat;
@@ -71,44 +71,45 @@
 /* About page */
 #Slideshow_About {
     float:                 left;
-    padding:               0 0 0 60px;
+    padding:               0 0 0 4.28571rem;
     background-image:      url(../images/admin/about.png);
     background-position:   left top;
     background-repeat:     no-repeat;
 }
 #about fieldset {
-    margin:                10px;
-    padding:               5px;
+    margin:                0.71429rem;
+    padding:               0.35714rem;
 }
 #about legend {
-    margin:                0 5px;
-    padding:               0 5px 8px 5px;
+    margin:                0 0.35714rem;
+    padding:               0 0.35714rem 0.57143rem 0.35714rem;
 }
 #about label, #about text {
     display:               block;
     float:                 left;
-    margin-bottom:         12px;
+    margin-bottom:         0.85714rem;
 }
 #about label {
     text-align:            right;
-    width:                 200px;
-    padding-right:         20px;
+    width:                 14.28571rem;
+    padding-right:         1.42857rem;
 }
 #about br {  clear:                 both;}
-#about .txtchangelog { height:350px; overflow:auto;}
+#about .txtchangelog { height:25rem; overflow:auto;}
 
 fieldset p { margin-bottom: .5em;}
 
-#myid {}
+
+
 
 /* Buttons style */
 .xo-buttons a, .xo-buttons button{
     display:block-inline;
-    margin:0 5px 0 0;
+    margin:0 0.35714rem 0 0;
     background: #e4e4e5 url('../images/admin/bg_button.gif') repeat-x;
-    border:1px solid #d6d6d6;
-    border-top:1px solid #dedede;
-    border-left:1px solid #dedede;
+    border:0.07143rem solid #d6d6d6;
+    border-top:0.07143rem solid #dedede;
+    border-left:0.07143rem solid #dedede;
     font-family:"Lucida Grande", Tahoma, Arial, Verdana, sans-serif;
     font-size:100%;
     line-height:110%;
@@ -116,82 +117,84 @@ fieldset p { margin-bottom: .5em;}
     font-weight:bold;
     color:#454545;
     cursor:pointer;
-    padding:3px 8px 4px 5px; /* Links */
+    padding:0.21429rem 0.57143rem 0.28571rem 0.35714rem; /* Links */
 }
 .xo-buttons a:hover, .xo-buttons button:hover {
-    border:1px solid #ccc;
-    border-top:1px solid #d6d6d6;
-    border-left:1px solid #d6d6d6;
+    border:0.07143rem solid #ccc;
+    border-top:0.07143rem solid #d6d6d6;
+    border-left:0.07143rem solid #d6d6d6;
 }
 .xo-buttons button{
     width:auto;
     overflow:visible;
-    padding:3px 8px 4px 5px; /* IE6 */
+    padding:0.21429rem 0.57143rem 0.28571rem 0.35714rem; /* IE6 */
 }
 .xo-buttons button[type]{
-    padding:3px 5px 4px 5px; /* Firefox */
-    line-height:15px; /* Safari */
+    padding:0.21429rem 0.35714rem 0.28571rem 0.35714rem; /* Firefox */
+    line-height:1.07143rem; /* Safari */
 }
 *:first-child+html button[type]{
-    padding:3px 8px 4px 5px; /* IE7 */
+    padding:0.21429rem 0.57143rem 0.28571rem 0.35714rem; /* IE7 */
 }
 .xo-buttons button img, .xo-buttons a img{
-    margin:0 3px -3px 0 !important;
+    margin:0 0.21429rem -0.21429rem 0 !important;
     padding:0;
     border:none;
-    width:16px;
-    height:16px;
+    width:1.14286rem;
+    height:1.14286rem;
 }
-.ui-corner-all { -moz-border-radius: 5px; -webkit-border-radius: 5px; }
+.ui-corner-all { -moz-border-radius: 0.35714rem; -webkit-border-radius: 0.35714rem; border-radius: 0.35714rem; }
+
 /* Buttons style */
 
 /* align */
-.floatright{ float:right; margin:0; padding:2px; border:0; }
-.floatleft{ float:left; margin:0; padding:2px; border:0; }
-.aligncenter{ text-align:center; margin:0; padding:2px; border:0; }
+.floatright{ float:right; margin:0; padding:0.14286rem; border:0; }
+.floatleft{ float:left; margin:0; padding:0.14286rem; border:0; }
+.aligncenter{ text-align:center; margin:0; padding:0.14286rem; border:0; }
 /* align */
 
 /* label */
-.label{font-size: 16px; color: #2F5376; font-weight: bold;}
+.label{font-size: 1.14286rem; color: #2F5376; font-weight: bold;}
 
 /* label */
 
 /* menu */
 div.rmmenuicon{
-    margin: 3px;
+    margin: 0.21429rem;
     font-family: Tahoma, Arial, Helvetica;
     text-align: center;
 }
 div.rmmenuicon a {
     display: block; float: left;
-    height: 75px !important;
-    height: 75px;
-    width: 75px !important;
-    width: 75px;
-    vertical-align: middle;
+    height: 5.35714rem !important;
+    height: 5.35714rem;
+    width: 5.35714rem !important;
+    width: 5.35714rem;
+    /* vertical-align: middle; */
+
     text-decoration : none;
-    border: 1px solid #CCCCCC;
-    padding: 2px 5px 1px 5px;
-    margin: 3px;
+    border: 0.07143rem solid #CCCCCC;
+    padding: 0.14286rem 0.35714rem 0.07143rem 0.35714rem;
+    margin: 0.21429rem;
     color: #666666;
 
     background-color: #f0f0f0;
-    -moz-border-radius: 6px;
-    -webkit-border-radius: 6px;
-    -khtml-border-radius: 6px;
-     border-radius: 6px;
+    -moz-border-radius: 0.42857rem;
+    -webkit-border-radius: 0.42857rem;
+    -khtml-border-radius: 0.42857rem;
+     border-radius: 0.42857rem;
 
 
 }
-div.rmmenuicon img { margin-top: 8px; margin-bottom: 8px; }
+div.rmmenuicon img { margin-top: 0.57143rem; margin-bottom: 0.57143rem; }
 div.rmmenuicon a span {
-    font-size: 11px;
+    font-size: 0.78571rem;
     font-weight: bold;
     display: block;
 }
 div.rmmenuicon a:hover{
     background-color: #FFF6C1;
-    border: 1px solid #FF9900;
+    border: 0.07143rem solid #FF9900;
     color: #1E90FF;
 }
 div.rmmenuicon a:hover span{
@@ -199,15 +202,15 @@ div.rmmenuicon a:hover span{
 }
 
 div.CPbigTitle{
-    font-size: 12px;
+    font-size: 0.85714rem;
     color: #606060;
     background: no-repeat left top;
     font-weight: bold;
-    height: 30px;
+    height: 2.14286rem;
     vertical-align: middle;
-    padding: 5px 0 0 40px;
-    border-bottom: 1px solid #393e41;
+    padding: 0.35714rem 0 0 2.85714rem;
+    border-bottom: 0.07143rem solid #393e41;
 }
 /* menu */
 
-.txtchangelog { height:350px; overflow:auto;}
+.txtchangelog { height:25rem; overflow:auto;}

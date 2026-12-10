@@ -1,4 +1,5 @@
 <?php
+
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
@@ -197,7 +198,6 @@ function delete_tad_meeting($tad_meeting_sn = '')
 
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_meeting') . '` WHERE `tad_meeting_sn` = ' . $tad_meeting_sn;
     Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-
 }
 
 //刪除tad_meeting_data某筆資料資料
@@ -222,6 +222,23 @@ function delete_tad_meeting_data($tad_meeting_data_sn = '')
     $TadUpFiles = new TadUpFiles('tad_meeting');
     $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
     $TadUpFiles->del_files();
+}
+
+//以流水號取得某筆tad_meeting_data資料
+function get_tad_meeting_data($tad_meeting_data_sn = '')
+{
+    global $xoopsDB;
+
+    if (empty($tad_meeting_data_sn)) {
+        return;
+    }
+    $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
+    $sql                 = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ' . $tad_meeting_data_sn;
+    $result              = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+
+    $data = $xoopsDB->fetchArray($result);
+
+    return $data;
 }
 
 //以流水號取得某筆tad_meeting資料
@@ -309,8 +326,8 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
         $all_content[$i]['number2chinese']                = number2chinese($i);
 
         $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
-        // $TadUpFiles->download_url = XOOPS_URL . '/modules/tad_meeting/index.php?op=tufdl';
         if ('return' === $mode) {
+            $TadUpFiles->download_url     = XOOPS_URL . '/modules/tad_meeting/index.php?op=tufdl';
             $all_content[$i]['list_file'] = $TadUpFiles->show_files('up_tad_meeting_data_sn', true, $file_mode, true, false, null, null, false);
         } else {
             $all_content[$i]['list_file'] = $TadUpFiles->show_files('up_tad_meeting_data_sn', true, 'filename', true, false, null, null, false);

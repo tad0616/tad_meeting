@@ -10,11 +10,11 @@ $xoopsOption['template_main'] = 'tad_meeting_index.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*-----------執行動作判斷區----------*/
-$op = Request::getString('op');
-$tad_meeting_sn = Request::getInt('tad_meeting_sn');
+$op                  = Request::getString('op');
+$tad_meeting_sn      = Request::getInt('tad_meeting_sn');
 $tad_meeting_cate_sn = Request::getInt('tad_meeting_cate_sn');
 $tad_meeting_data_sn = Request::getInt('tad_meeting_data_sn');
-$files_sn = Request::getInt('files_sn');
+$files_sn            = Request::getInt('files_sn');
 
 switch ($op) {
 
@@ -143,10 +143,10 @@ function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $tad_meeting_cate_arr = get_tad_meeting_cate($tad_meeting_cate_sn);
 
     //過濾讀出的變數值
-    $tad_meeting_title = $myts->htmlSpecialChars($tad_meeting_title);
+    $tad_meeting_title    = $myts->htmlSpecialChars($tad_meeting_title);
     $tad_meeting_datetime = $myts->htmlSpecialChars($tad_meeting_datetime);
     $tad_meeting_chairman = $myts->htmlSpecialChars($tad_meeting_chairman);
-    $tad_meeting_note = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
+    $tad_meeting_note     = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
 
     $xoopsTpl->assign('tad_meeting_title', $tad_meeting_title);
     $xoopsTpl->assign('tad_meeting_cate_sn', $tad_meeting_cate_sn);
@@ -175,17 +175,17 @@ function list_tad_meeting()
 
     //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
     $PageBar = Utility::getPageBar($sql, 20, 10);
-    $bar = $PageBar['bar'];
-    $sql = $PageBar['sql'];
-    $total = $PageBar['total'];
+    $bar     = $PageBar['bar'];
+    $sql     = $PageBar['sql'];
+    $total   = $PageBar['total'];
 
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //取得分類所有資料陣列
     $tad_meeting_cate_arr = get_tad_meeting_cate_all();
-    $all_content = [];
-    $i = 0;
-    $create_meeting = false;
+    $all_content          = [];
+    $i                    = 0;
+    $create_meeting       = false;
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
         //以下會產生這些變數： $tad_meeting_sn, $tad_meeting_title, $tad_meeting_cate_sn, $tad_meeting_datetime, $tad_meeting_place, $tad_meeting_chairman, $tad_meeting_note
         foreach ($all as $k => $v) {
@@ -193,25 +193,30 @@ function list_tad_meeting()
         }
 
         //過濾讀出的變數值
-        $tad_meeting_title = $myts->htmlSpecialChars($tad_meeting_title);
+        $tad_meeting_title    = $myts->htmlSpecialChars($tad_meeting_title);
         $tad_meeting_datetime = $myts->htmlSpecialChars($tad_meeting_datetime);
         $tad_meeting_chairman = $myts->htmlSpecialChars($tad_meeting_chairman);
-        $tad_meeting_note = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
+        $tad_meeting_note     = $myts->displayTarea($tad_meeting_note, 0, 1, 0, 1, 1);
 
-        $all_content[$i]['tad_meeting_sn'] = $tad_meeting_sn;
-        $all_content[$i]['tad_meeting_title'] = $tad_meeting_title;
-        $all_content[$i]['tad_meeting_cate_sn'] = $tad_meeting_cate_sn;
+        $all_content[$i]['tad_meeting_sn']         = $tad_meeting_sn;
+        $all_content[$i]['tad_meeting_title']      = $tad_meeting_title;
+        $all_content[$i]['tad_meeting_cate_sn']    = $tad_meeting_cate_sn;
         $all_content[$i]['tad_meeting_cate_title'] = $tad_meeting_cate_arr[$tad_meeting_cate_sn]['tad_meeting_cate_title'];
-        $all_content[$i]['tad_meeting_datetime'] = $tad_meeting_datetime;
-        $all_content[$i]['tad_meeting_place'] = $tad_meeting_place;
-        $all_content[$i]['tad_meeting_chairman'] = $tad_meeting_chairman;
-        $all_content[$i]['tad_meeting_note'] = $tad_meeting_note;
+        $all_content[$i]['tad_meeting_datetime']   = $tad_meeting_datetime;
+        $all_content[$i]['tad_meeting_place']      = $tad_meeting_place;
+        $all_content[$i]['tad_meeting_chairman']   = $tad_meeting_chairman;
+        $all_content[$i]['tad_meeting_note']       = $tad_meeting_note;
         $i++;
 
         //判斷目前使用者是否有：建立會議
         if (!$create_meeting) {
             $create_meeting = Utility::power_chk('create_meeting', $tad_meeting_cate_sn);
         }
+    }
+
+    if (empty($all_content)) {
+        //判斷目前使用者是否有：建立會議
+        $create_meeting = Utility::power_chk('create_meeting', $tad_meeting_cate_sn);
     }
 
     //刪除確認的JS
@@ -232,12 +237,12 @@ function list_tad_meeting()
 function get_tad_meeting_cate_all()
 {
     global $xoopsDB;
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '`';
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $data_arr = [];
     while (false !== ($data = $xoopsDB->fetchArray($result))) {
-        $tad_meeting_cate_sn = $data['tad_meeting_cate_sn'];
+        $tad_meeting_cate_sn            = $data['tad_meeting_cate_sn'];
         $data_arr[$tad_meeting_cate_sn] = $data;
     }
 
@@ -251,7 +256,7 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
 
     //抓取預設值
     if (!empty($tad_meeting_data_sn)) {
-        $DBV = get_tad_meeting_data($tad_meeting_data_sn);
+        $DBV     = get_tad_meeting_data($tad_meeting_data_sn);
         $meeting = get_tad_meeting($DBV['tad_meeting_sn']);
     } else {
         $DBV = [];
@@ -282,7 +287,7 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $tad_meeting_data_content = !isset($DBV['tad_meeting_data_content']) ? '' : $DBV['tad_meeting_data_content'];
     $xoopsTpl->assign('tad_meeting_data_content', $tad_meeting_data_content);
     //設定 tad_meeting_data_uid 欄位的預設值
-    $user_uid = $xoopsUser ? $xoopsUser->uid() : '';
+    $user_uid             = $xoopsUser ? $xoopsUser->uid() : '';
     $tad_meeting_data_uid = !isset($DBV['tad_meeting_data_uid']) ? $user_uid : $DBV['tad_meeting_data_uid'];
     $xoopsTpl->assign('tad_meeting_data_uid', $tad_meeting_data_uid);
     //設定 tad_meeting_data_sort 欄位的預設值
@@ -305,14 +310,14 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
 
     //加入Token安全機制
     require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
-    $token = new \XoopsFormHiddenToken();
+    $token      = new \XoopsFormHiddenToken();
     $token_form = $token->render();
     $xoopsTpl->assign('token_form', $token_form);
     $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
     $xoopsTpl->assign('next_op', $op);
 
     $meeting_unit_arr = [];
-    $meeting_unit = explode(';', $xoopsModuleConfig['meeting_unit']);
+    $meeting_unit     = explode(';', $xoopsModuleConfig['meeting_unit']);
     foreach ($meeting_unit as $value) {
         $meeting_unit_arr[] = trim($value);
     }
@@ -320,7 +325,7 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $xoopsTpl->assign('meeting_unit', $meeting_unit_arr);
 
     $meeting_job_arr = [];
-    $meeting_job = explode(';', $xoopsModuleConfig['meeting_job']);
+    $meeting_job     = explode(';', $xoopsModuleConfig['meeting_job']);
     foreach ($meeting_job as $value) {
         $meeting_job_arr[] = trim($value);
     }
@@ -331,29 +336,12 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
 function tad_meeting_data_max_sort()
 {
     global $xoopsDB;
-    $sql = 'SELECT MAX(`tad_meeting_data_sort`) FROM `' . $xoopsDB->prefix('tad_meeting_data') . '`';
+    $sql    = 'SELECT MAX(`tad_meeting_data_sort`) FROM `' . $xoopsDB->prefix('tad_meeting_data') . '`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     list($sort) = $xoopsDB->fetchRow($result);
 
     return ++$sort;
-}
-
-//以流水號取得某筆tad_meeting_data資料
-function get_tad_meeting_data($tad_meeting_data_sn = '')
-{
-    global $xoopsDB;
-
-    if (empty($tad_meeting_data_sn)) {
-        return;
-    }
-    $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
-    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ' . $tad_meeting_data_sn;
-    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    $data = $xoopsDB->fetchArray($result);
-
-    return $data;
 }
 
 //新增資料到tad_meeting_data中
@@ -362,7 +350,7 @@ function insert_tad_meeting_data()
     global $xoopsDB, $xoopsUser, $tad_meeting_adm;
 
     $tad_meeting_sn = Request::getInt('tad_meeting_sn');
-    $meeting = get_tad_meeting($tad_meeting_sn);
+    $meeting        = get_tad_meeting($tad_meeting_sn);
 
     $post_meeting = Utility::power_chk('post_meeting', $meeting['tad_meeting_cate_sn']);
     if (!$tad_meeting_adm and !$post_meeting) {
@@ -375,10 +363,10 @@ function insert_tad_meeting_data()
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
 
-    $tad_meeting_data_sn = Request::getInt('tad_meeting_data_sn');
-    $tad_meeting_data_unit = Request::getString('tad_meeting_data_unit');
-    $tad_meeting_data_job = Request::getString('tad_meeting_data_job');
-    $tad_meeting_data_title = Request::getString('tad_meeting_data_title');
+    $tad_meeting_data_sn      = Request::getInt('tad_meeting_data_sn');
+    $tad_meeting_data_unit    = Request::getString('tad_meeting_data_unit');
+    $tad_meeting_data_job     = Request::getString('tad_meeting_data_job');
+    $tad_meeting_data_title   = Request::getString('tad_meeting_data_title');
     $tad_meeting_data_content = Request::getString('tad_meeting_data_content');
 
     //取得使用者編號
@@ -429,7 +417,7 @@ function update_tad_meeting_data($tad_meeting_data_sn = '')
     global $xoopsDB, $xoopsUser, $tad_meeting_adm;
 
     $tad_meeting_sn = Request::getInt('tad_meeting_sn');
-    $meeting = get_tad_meeting($tad_meeting_sn);
+    $meeting        = get_tad_meeting($tad_meeting_sn);
 
     $post_meeting = Utility::power_chk('post_meeting', $meeting['tad_meeting_cate_sn']);
     if (!$tad_meeting_adm and !$post_meeting) {
@@ -442,9 +430,9 @@ function update_tad_meeting_data($tad_meeting_data_sn = '')
         redirect_header($_SERVER['PHP_SELF'], 3, $error);
     }
 
-    $tad_meeting_data_unit = Request::getString('tad_meeting_data_unit');
-    $tad_meeting_data_job = Request::getString('tad_meeting_data_job');
-    $tad_meeting_data_title = Request::getString('tad_meeting_data_title');
+    $tad_meeting_data_unit    = Request::getString('tad_meeting_data_unit');
+    $tad_meeting_data_job     = Request::getString('tad_meeting_data_job');
+    $tad_meeting_data_title   = Request::getString('tad_meeting_data_title');
     $tad_meeting_data_content = Request::getString('tad_meeting_data_content');
     //取得使用者編號
     $tad_meeting_data_uid = Request::getInt('tad_meeting_data_uid');

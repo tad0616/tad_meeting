@@ -1,8 +1,8 @@
 <div class="btn-group pull-right float-right pull-end" role="group" >
     <{if $tad_meeting_adm or $create_meeting}>
-        <a href="javascript:delete_tad_meeting_func(<{$tad_meeting_sn|default:''}>);" class="btn btn-sm btn-xs btn-danger" title="<{$smarty.const._TAD_DEL}>"><i class="fa fa-times" aria-hidden="true"></i></a>
-        <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form&tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
-        <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form" class="btn btn-sm btn-xs btn-info"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_ADD_MEETING}></a>
+        <a href="javascript:delete_tad_meeting_func(<{$tad_meeting_sn|default:''}>);" class="btn btn-sm btn-xs btn-danger" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only visually-hidden"><{$smarty.const._TAD_DEL}></span></a>
+        <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form&tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-sm btn-xs btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i><span class="sr-only visually-hidden"><{$smarty.const._TAD_EDIT}></span></a>
+        <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form" class="btn btn-sm btn-xs btn-info" aria-label="<{$smarty.const._MD_TADMEETIN_ADD_MEETING}>"><i class="fa fa-plus" aria-hidden="true"></i><span class="sr-only visually-hidden"><{$smarty.const._MD_TADMEETIN_ADD_MEETING}></span></a>
     <{/if}>
 </div>
 <h2 class="my">
@@ -23,6 +23,7 @@
 <!-- 判斷目前使用者是否有：觀看會議內容 -->
 <{if $view_meeting|default:false}>
     <table class="table table-bordered table-hover table-condensed table-sm bg-white">
+        <caption class="sr-only visually-hidden"><{$tad_meeting_title|default:''}></caption>
         <tbody>
             <tr>
                 <!--會議類別-->
@@ -45,12 +46,12 @@
 
     <div class="row">
         <div class="col-sm-5">
-            <div style="color: rgb(110, 47, 71)"><{$orderby|default:''}></div>
+            <div style="color: #6e2f47;"><{$orderby|default:''}></div>
         </div>
         <div class="col-sm-7 text-right text-end">
             <{$smarty.const._MD_TADMEETIN_DOWNLOAD}>
-            <a href="pdf.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-danger"><i class="fa fa-file-pdf" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_DOWNLOAD_PDF}></a>
-            <a href="word.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-primary"><i class="fa fa-file-word" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_DOWNLOAD_WORD}></a>
+            <a href="pdf.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-danger" aria-label="<{$smarty.const._MD_TADMEETIN_DOWNLOAD_PDF}>"><i class="fa fa-file-pdf" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_DOWNLOAD_PDF}></a>
+            <a href="word.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>" class="btn btn-primary" aria-label="<{$smarty.const._MD_TADMEETIN_DOWNLOAD_WORD}>"><i class="fa fa-file-word" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_DOWNLOAD_WORD}></a>
         </div>
     </div>
 

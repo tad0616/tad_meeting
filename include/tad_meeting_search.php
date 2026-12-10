@@ -26,14 +26,17 @@ function tad_meeting_search($queryarray, $andor, $limit, $offset, $userid)
     }
     $sql .= 'ORDER BY  `tad_meeting_data_date` DESC';
     $result = $xoopsDB->query($sql, $limit, $offset);
-    $ret = [];
-    $i = 0;
+    $ret    = [];
+    $i      = 0;
     while (false !== ($myrow = $xoopsDB->fetchArray($result))) {
-        $ret[$i]['image'] = 'images/layout_sidebar.png';
-        $ret[$i]['link'] = 'index.php?tad_meeting_sn=' . $myrow['tad_meeting_sn'];
-        $ret[$i]['title'] = $myrow['tad_meeting_data_title'];
-        $ret[$i]['time'] = strtotime($myrow['tad_meeting_data_date']);
-        $ret[$i]['uid'] = $myrow['tad_meeting_data_uid'];
+        $tad_meeting_sn         = htmlspecialchars($myrow['tad_meeting_sn'], ENT_QUOTES, 'UTF-8');
+        $tad_meeting_data_title = htmlspecialchars($myrow['tad_meeting_data_title'], ENT_QUOTES, 'UTF-8');
+        $tad_meeting_data_uid   = htmlspecialchars($myrow['tad_meeting_data_uid'], ENT_QUOTES, 'UTF-8');
+        $ret[$i]['image']       = 'images/layout_sidebar.png';
+        $ret[$i]['link']        = 'index.php?tad_meeting_sn=' . $tad_meeting_sn;
+        $ret[$i]['title']       = $tad_meeting_data_title;
+        $ret[$i]['time']        = strtotime($myrow['tad_meeting_data_date']);
+        $ret[$i]['uid']         = $tad_meeting_data_uid;
         $i++;
     }
 

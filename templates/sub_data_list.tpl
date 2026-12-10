@@ -20,11 +20,11 @@
 
     <div id="tad_meeting_data_save_msg"></div>
 
-    <div id="tad_meeting_data_sort" class="bg-white" style="padding: 30px 20px; margin: 30px 0px; box-shadow: 0px 0px 10px gray;">
+    <div id="tad_meeting_data_sort" class="bg-white" style="padding: 2.14286rem 1.42857rem; margin: 2.14286rem 0rem; box-shadow: 0rem 0rem 0.71429rem gray;">
         <{foreach from=$all_data_content item=data}>
             <div id="tr_<{$data.tad_meeting_data_sn}>">
                 <!--報告標題-->
-                <div class="pull-right float-right pull-end" style="font-size: 0.9rem; color: rgb(43, 90, 151);">
+                <div class="pull-right float-right pull-end" style="font-size: 0.9rem; color: #244c80;">
                     <div class="text-right text-end">
                         <!--處室-->
                         <{$data.tad_meeting_data_unit}>
@@ -41,18 +41,18 @@
                     <{$data.number2chinese}><{$smarty.const._MD_TADMEETIN_COMMA}><{$data.tad_meeting_data_title}>
                 </h3>
 
-                <div style="line-height: 1.8; padding: 10px 0px 0px 48px; text-align: justify;">
-                    <{if $data.tad_meeting_data_content_html|default:false}>
+                <div style="line-height: 1.8; padding: 0.71429rem 0rem 0rem 3.42857rem;">
+<{if $data.tad_meeting_data_content_html|default:false}>
                         <{$data.tad_meeting_data_content_html}>
                     <{else}>
                         <{$smarty.const._MD_TADMEETIN_NONE}>
                     <{/if}>
                     <{if $tad_meeting_adm or $now_uid==$data.tad_meeting_data_uid}>
                         <div class="text-right text-end">
-                            <a href="javascript:delete_tad_meeting_data_func(<{$data.tad_meeting_data_sn}>);" class="btn btn-sm btn-xs btn-danger"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
-                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>&tad_meeting_data_sn=<{$data.tad_meeting_data_sn}>#tad_meeting_data_form" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
+                            <a href="javascript:delete_tad_meeting_data_func(<{$data.tad_meeting_data_sn}>);" class="btn btn-sm btn-xs btn-danger" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
+                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?tad_meeting_sn=<{$tad_meeting_sn|default:''}>&tad_meeting_data_sn=<{$data.tad_meeting_data_sn}>#tad_meeting_data_form" class="btn btn-sm btn-xs btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
                             <{if $sort_meeting|default:false}>
-                                <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;margin:0px 4px;" alt="<{$smarty.const._TAD_SORTABLE}>" title="<{$smarty.const._TAD_SORTABLE}>">
+                                <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;margin:0rem 0.28571rem;" alt="<{$smarty.const._TAD_SORTABLE}>">
                             <{/if}>
                         </div>
                     <{/if}>

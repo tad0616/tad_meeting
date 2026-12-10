@@ -2,30 +2,17 @@
 
 namespace XoopsModules\Tad_meeting;
 
-/*
-Update Class Definition
-
-You may not change or alter any portion of this comment or credits of
-supporting developers from this source code or any supporting source code
-which is considered copyrighted (c) material of the original comment or credit
-authors.
-
-This program is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- */
-
-/**
- * @license      http://www.fsf.org/copyleft/gpl.html GNU public license
- * @copyright    https://xoops.org 2001-2017 &copy; XOOPS Project
- * @author       Mamba <mambax7@gmail.com>
- */
+namespace XoopsModules\Tad_meeting;
 
 /**
  * Class Update
  */
 class Update
 {
+    /**
+     * 對 tad_meeting_files_center 做些索引優化
+     * @return bool
+     */
     public static function add_files_center_index()
     {
         global $xoopsDB;
@@ -64,68 +51,70 @@ class Update
         return true;
     }
 
-
-    //新增檔案欄位
-    public static function chk_fc_tag()
+    /**
+     * 新增檔案中心(tad_meeting_files_center)所需的欄位
+     */
+    public static function chk_go_fc_tag()
     {
         global $xoopsDB;
-        $sql = 'SELECT count(`tag`) FROM ' . $xoopsDB->prefix('tad_meeting_files_center');
-        $result = $xoopsDB->query($sql);
-        if (empty($result)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public static function go_fc_tag()
-    {
-        global $xoopsDB;
-        $sql = 'ALTER TABLE ' . $xoopsDB->prefix('tad_meeting_files_center') . "
-        ADD `upload_date` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '上傳時間',
-        ADD `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '上傳者',
-        ADD `tag` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '註記'
-        ";
-        $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/system/admin.php?fct=modulesadmin', 30, $xoopsDB->error());
-    }
-
-    //修改權限
-    public static function chk_permission()
-    {
-        global $xoopsDB;
-        $sql = 'SELECT count(*) FROM ' . $xoopsDB->prefix('group_permission') . " where gperm_name='tad_meeting'";
-        $result = $xoopsDB->query($sql);
-        list($count) = $xoopsDB->fetchRow($result);
-        if (!empty($count)) {
-            return true;
-        }
-
-        return false;
-    }
-
-    public static function go_permission()
-    {
-        global $xoopsDB;
-        $permission[1] = 'create_meeting';
-        $permission[2] = 'post_meeting';
-        $permission[3] = 'view_meeting';
-        $permission[4] = 'sort_meeting';
-
-        $sql = "SELECT `tad_meeting_cate_sn` FROM `" . $xoopsDB->prefix('tad_meeting_cate') . "`";
+        $table = $xoopsDB->prefix('tad_meeting_files_center');
+        //檢查 tad_meeting_files_center 是否有 tag 欄位
+        $sql    = "SHOW COLUMNS FROM `{$table}` LIKE 'tag'";
         $result = $xoopsDB->queryF($sql);
-        while (list($tad_meeting_cate_sn) = $xoopsDB->fetchRow($result)) {
+        //沒有就新增
+        if ($xoopsDB->getRowsNum($result) == 0) {
+            $sql = 'ALTER TABLE ' . $table . "
+            ADD `upload_date` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '上傳時間',
+            ADD `uid` MEDIUMINT(8) UNSIGNED NOT NULL DEFAULT 0 COMMENT '上傳者',
+            ADD `tag` VARCHAR(255) NOT NULL DEFAULT '' COMMENT '註記'
+            ";
+            $xoopsDB->queryF($sql);
+        }
+    }
+
+    /**
+     * 將模組層級的權限，轉移至分類層級
+     * @return bool
+     */
+    public static function chk_go_permission()
+    {
+        global $xoopsDB;
+        //檢查有無 tad_meeting 的舊權限
+        $sql         = 'SELECT count(*) FROM ' . $xoopsDB->prefix('group_permission') . " where gperm_name='tad_meeting'";
+        $result      = $xoopsDB->query($sql);
+        list($count) = $xoopsDB->fetchRow($result);
+        //沒有舊權限就返回
+        if (empty($count)) {
+            return false;
+        }
+
+        $permission = [
+            1 => 'create_meeting',
+            2 => 'post_meeting',
+            3 => 'view_meeting',
+            4 => 'sort_meeting',
+        ];
+
+        //找出所有分類
+        $cate_sql    = "SELECT `tad_meeting_cate_sn` FROM `" . $xoopsDB->prefix('tad_meeting_cate') . "`";
+        $cate_result = $xoopsDB->queryF($cate_sql);
+        while (list($tad_meeting_cate_sn) = $xoopsDB->fetchRow($cate_result)) {
+            //針對每個權限
             foreach ($permission as $gperm_itemid => $gperm_name) {
-                $sql = "SELECT `gperm_groupid`, `gperm_modid` FROM `" . $xoopsDB->prefix('group_permission') . "` where `gperm_name`='tad_meeting' and `gperm_itemid`='$gperm_itemid'";
-                $result1 = $xoopsDB->queryF($sql);
-                while (list($gperm_groupid, $gperm_modid) = $xoopsDB->fetchRow($result1)) {
-                    $sql = "insert into `" . $xoopsDB->prefix('group_permission') . "` (`gperm_groupid`, `gperm_itemid`, `gperm_modid`, `gperm_name`)
-                    values('$gperm_groupid', '$tad_meeting_cate_sn', '$gperm_modid', '$gperm_name')";
-                    $xoopsDB->queryF($sql);
+                //找出擁有該權限的群組
+                $p_sql    = "SELECT `gperm_groupid`, `gperm_modid` FROM `" . $xoopsDB->prefix('group_permission') . "` where `gperm_name`='tad_meeting' and `gperm_itemid`='{$gperm_itemid}'";
+                $p_result = $xoopsDB->queryF($p_sql);
+                while (list($gperm_groupid, $gperm_modid) = $xoopsDB->fetchRow($p_result)) {
+                    //寫入新權限
+                    $insert_sql = "INSERT INTO `" . $xoopsDB->prefix('group_permission') . "` (`gperm_groupid`, `gperm_itemid`, `gperm_modid`, `gperm_name`)
+                    VALUES('{$gperm_groupid}', '{$tad_meeting_cate_sn}', '{$gperm_modid}', '{$gperm_name}')";
+                    $xoopsDB->queryF($insert_sql);
                 }
             }
         }
-
-        $sql = "delete from `" . $xoopsDB->prefix('group_permission') . "` where `gperm_name`='tad_meeting'";
-        $xoopsDB->queryF($sql);
+        //刪除舊權限
+        $del_sql = "DELETE FROM `" . $xoopsDB->prefix('group_permission') . "` where `gperm_name`='tad_meeting'";
+        $xoopsDB->queryF($del_sql);
+        return true;
     }
 }

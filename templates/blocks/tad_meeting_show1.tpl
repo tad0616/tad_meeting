@@ -6,5 +6,6 @@
             </li>
         <{/foreach}>
     </ul>
-    <div class="text-right text-end"><a href="<{$xoops_url}>/modules/tad_meeting/index.php" class="badge badge-info">more...</a></div>
+    <div class="text-right text-end"><a href="<{$xoops_url}>/modules/tad_meeting/index.php" class="badge badge-info" aria-label="<{$smarty.const._TAD_MORE}>"><{$smarty.const._TAD_MORE}></a></div>
+
 <{/if}>

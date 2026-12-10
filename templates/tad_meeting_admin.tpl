@@ -9,7 +9,7 @@
             </div>
 
             <{if $tad_meeting_cate_sn > 0}>
-                <div class="alert alert-info" style="margin-top:20px;">
+                <div class="alert alert-info" style="margin-top: 1.42857rem;">
                     <h4><{$cate.tad_meeting_cate_title}></h4>
                     <ol>
                         <li><{$smarty.const._MA_TADMEETIN_CAN_ACCESS_GROUPS}>: <{$view_meeting_txt|default:''}></li>
@@ -28,8 +28,8 @@
                             <h1 class="my"><{$cate.tad_meeting_cate_title}></h1>
                         </div>
                         <div class="col-sm-8 text-right text-end">
-                            <div style="margin-top: 10px;">
-                                <a href="javascript:delete_tad_meeting_cate_func(<{$cate.tad_meeting_cate_sn}>);" class="btn btn-danger <{if $cate_count.$tad_meeting_cate_sn > 0}>disabled<{/if}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
+                            <div style="margin-top: 0.71429rem;">
+                                <a href="javascript:delete_tad_meeting_cate_func(<{$cate.tad_meeting_cate_sn}>);" class="btn btn-danger <{if $cate_count.$tad_meeting_cate_sn > 0}>disabled<{/if}>" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
                                 <a href="main.php?op=tad_meeting_cate_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''}>" class="btn btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
                                 <a href="main.php?op=tad_meeting_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''}>" class="btn btn-info"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
                             </div>

@@ -21,7 +21,7 @@
     <form action="<{$action|default:''}>" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal" role="form">
         <div class="form-group row mb-3">
             <!--開會日期 datetime-->
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_datetime">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATETIME}>
             </label>
             <div class="col-sm-4">
@@ -29,7 +29,7 @@
             </div>
 
             <!--會議類別-->
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_cate">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_CATE_SN}>
             </label>
             <div class="col-sm-4">
@@ -44,7 +44,7 @@
 
         <!--會議名稱-->
         <div class="form-group row mb-3">
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_title">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_TITLE}>
             </label>
             <div class="col-sm-10">
@@ -54,11 +54,11 @@
 
         <!--會議地點-->
         <div class="form-group row mb-3">
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_place">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_PLACE}>
             </label>
             <div class="col-sm-4">
-                <select name="tad_meeting_place" class="form-control form-select validate[required]" size=1>
+                <select name="tad_meeting_place" id="tad_meeting_place" class="form-control form-select validate[required]" size=1>
                 <{foreach from=$meeting_place item=place}>
                     <option value="<{$place|default:''}>" <{if $tad_meeting_place == $place}>selected="selected"<{/if}>><{$place|default:''}></option>
                 <{/foreach}>
@@ -66,7 +66,7 @@
             </div>
 
             <!--會議主席-->
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_chairman">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_CHAIRMAN}>
             </label>
             <div class="col-sm-4">
@@ -76,7 +76,7 @@
 
         <!--相關補充說明-->
         <div class="form-group row mb-3">
-            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+            <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_note">
                 <{$smarty.const._MD_TADMEETIN_TAD_MEETING_NOTE}>
             </label>
             <div class="col-sm-10">
@@ -88,7 +88,7 @@
             <input type='hidden' name="tad_meeting_sn" value="<{$tad_meeting_sn|default:''}>">
             <{$token_form|default:''}>
             <input type="hidden" name="op" value="<{$next_op|default:''}>">
-            <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}></button>
+            <button type="submit" class="btn btn-primary" aria-label="<{$smarty.const._TAD_SAVE}>"><i class="fa fa-floppy-disk" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}></button>
         </div>
     </form>
 <{/if}>

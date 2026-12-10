@@ -3,30 +3,31 @@
 <{if $all_content|default:false}>
     <div id="tad_meeting_save_msg"></div>
     <table class="table table-striped table-hover">
+        <caption class="sr-only visually-hidden"><{$smarty.const._MD_TADMEETIN_NAME}></caption>
         <thead>
-            <tr class="bg-primary white">
-                <th class="c">
+            <tr class="bg-primary white" style="background-color: #0056b3; color: #ffffff;">
+                <th class="c" scope="col">
                     <!--會議名稱-->
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_TITLE}>
                 </th>
-                <th class="c">
+                <th class="c" scope="col">
                     <!--會議類別-->
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_CATE_SN}>
                 </th>
-                <th class="c">
+                <th class="c" scope="col">
                     <!--開會日期-->
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATETIME}>
                 </th>
-                <th class="c">
+                <th class="c" scope="col">
                     <!--會議地點-->
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_PLACE}>
                 </th>
-                <th class="c">
+                <th class="c" scope="col">
                     <!--會議主席-->
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_CHAIRMAN}>
                 </th>
                 <{if $tad_meeting_adm|default:false}>
-                    <th class="c"><{$smarty.const._TAD_FUNCTION}></th>
+                    <th class="c" scope="col"><{$smarty.const._TAD_FUNCTION}></th>
                 <{/if}>
             </tr>
         </thead>
@@ -50,25 +51,25 @@
 
                     </td>
 
-                    <td>
+                    <td class="c">
                         <!--開會日期-->
                         <{$data.tad_meeting_datetime}>
                     </td>
 
-                    <td>
+                    <td class="c">
                         <!--會議地點-->
                         <{$data.tad_meeting_place}>
                     </td>
 
-                    <td>
+                    <td class="c">
                         <!--會議主席-->
                         <{$data.tad_meeting_chairman}>
                     </td>
 
                     <{if $tad_meeting_adm|default:false}>
-                        <td>
-                            <a href="javascript:delete_tad_meeting_func(<{$data.tad_meeting_sn}>);" class="btn btn-sm btn-xs btn-danger"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
-                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form&tad_meeting_sn=<{$data.tad_meeting_sn}>" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
+                        <td class="c">
+                            <a href="javascript:delete_tad_meeting_func(<{$data.tad_meeting_sn}>);" class="btn btn-sm btn-xs btn-danger" aria-label="<{$smarty.const._TAD_DEL}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
+                            <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form&tad_meeting_sn=<{$data.tad_meeting_sn}>" class="btn btn-sm btn-xs btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
                         </td>
                     <{/if}>
                 </tr>

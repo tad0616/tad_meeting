@@ -29,7 +29,7 @@
 
 <{if $post_meeting|default:false}>
     <a name="tad_meeting_data_form"> </a>
-    <div class="text-center" style="margin: 30px auto;">
+    <div class="text-center" style="margin: 2.14286rem auto;">
         <button type="button" id="data_edit_form" class="btn btn-success"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_ADD_REPORT}></button>
     </div>
 
@@ -37,7 +37,7 @@
         <div class="alert alert-info">
             <!--處室-->
             <div class="form-group row mb-3">
-                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_data_unit">
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATA_UNIT}>
                 </label>
                 <div class="col-sm-4">
@@ -50,7 +50,7 @@
                 </div>
 
                 <!--職務-->
-                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_data_job">
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATA_JOB}>
                 </label>
                 <div class="col-sm-4">
@@ -65,7 +65,7 @@
 
             <!--報告標題-->
             <div class="form-group row mb-3">
-                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_data_title">
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATA_TITLE}>
                 </label>
                 <div class="col-sm-10">
@@ -75,7 +75,7 @@
 
             <!--報告內容-->
             <div class="form-group row mb-3">
-                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end">
+                <label class="col-sm-2 control-label col-form-label text-sm-right text-sm-end" for="tad_meeting_data_content">
                     <{$smarty.const._MD_TADMEETIN_TAD_MEETING_DATA_CONTENT}>
                 </label>
                 <div class="col-sm-10">
@@ -100,7 +100,7 @@
                 <input type='hidden' name="tad_meeting_data_sn" value="<{$tad_meeting_data_sn|default:''}>">
                 <{$token_form|default:''}>
                 <input type="hidden" name="op" value="<{$next_op|default:''}>">
-                <button type="submit" class="btn btn-primary"><i class="fa fa-floppy-disk" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}></button>
+                <button type="submit" class="btn btn-primary" aria-label="<{$smarty.const._TAD_SAVE}>"><i class="fa fa-floppy-disk" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}></button>
             </div>
         </div>
     </form>
