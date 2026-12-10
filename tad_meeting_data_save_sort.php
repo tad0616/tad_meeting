@@ -7,18 +7,42 @@ require_once dirname(dirname(__DIR__)) . '/mainfile.php';
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
 
-$tad_meeting_cate_sn = Request::getInt('tad_meeting_cate_sn');
-$sort_meeting = Utility::power_chk('sort_meeting', $tad_meeting_cate_sn);
-if ($sort_meeting) {
-    $sort = 1;
-    foreach ($_POST['tr'] as $tad_meeting_data_sn) {
-
-        $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
-
-        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting_data') . '` SET `tad_meeting_data_sort`=? WHERE `tad_meeting_data_sn`=?';
-        Utility::query($sql, 'ii', [$sort, $tad_meeting_data_sn]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
-
-        $sort++;
-    }
-    echo _TAD_SORTED . ' (' . date('Y-m-d H:i:s') . ')';
+//排序須以 POST 送出並通過權杖驗證（不清除權杖，可連續排序）
+if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false)) {
+    http_response_code(403);
+    exit(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
 }
+
+$tr = Request::getArray('tr');
+if (empty($tr) || !is_array($tr)) {
+    exit(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+}
+
+$sort          = 1;
+$sort_perm_arr = [];
+foreach ($tr as $tad_meeting_data_sn) {
+    $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
+    if (empty($tad_meeting_data_sn)) {
+        continue;
+    }
+    //逐筆核對報告所屬會議分類的排序權限
+    $sql    = 'SELECT b.`tad_meeting_cate_sn` FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` AS a JOIN `' . $xoopsDB->prefix('tad_meeting') . '` AS b ON a.`tad_meeting_sn` = b.`tad_meeting_sn` WHERE a.`tad_meeting_data_sn` = ?';
+    $result = Utility::query($sql, 'i', [$tad_meeting_data_sn]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+    list($tad_meeting_cate_sn) = $xoopsDB->fetchRow($result) ?: [0];
+    if (empty($tad_meeting_cate_sn)) {
+        continue;
+    }
+    if (!isset($sort_perm_arr[$tad_meeting_cate_sn])) {
+        $sort_perm_arr[$tad_meeting_cate_sn] = Utility::power_chk('sort_meeting', $tad_meeting_cate_sn);
+    }
+    if (!$sort_perm_arr[$tad_meeting_cate_sn]) {
+        http_response_code(403);
+        exit(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+    }
+
+    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting_data') . '` SET `tad_meeting_data_sort`=? WHERE `tad_meeting_data_sn`=?';
+    Utility::query($sql, 'ii', [$sort, $tad_meeting_data_sn]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+
+    $sort++;
+}
+echo _TAD_SORTED . ' (' . date('Y-m-d H:i:s') . ')';

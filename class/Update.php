@@ -2,7 +2,9 @@
 
 namespace XoopsModules\Tad_meeting;
 
-namespace XoopsModules\Tad_meeting;
+use XoopsModules\Tadtools\Utility;
+
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
 /**
  * Class Update
@@ -20,13 +22,13 @@ class Update
         $table = $xoopsDB->prefix('tad_meeting_files_center');
 
         // 1. 檢查欄位長度
-        $sql = "SELECT CHARACTER_MAXIMUM_LENGTH
+        $sql = 'SELECT CHARACTER_MAXIMUM_LENGTH
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA = DATABASE()
-            AND TABLE_NAME = '{$table}'
-            AND COLUMN_NAME = 'col_name'";
-        $result       = $xoopsDB->queryF($sql);
-        list($length) = $xoopsDB->fetchRow($result);
+            AND TABLE_NAME = ?
+            AND COLUMN_NAME = ?';
+        $result       = Utility::query($sql, 'ss', [$table, 'col_name']);
+        list($length) = $xoopsDB->fetchRow($result) ?: [0];
 
         if ($length > 100) {
             $alter = "ALTER TABLE `{$table}`
@@ -82,7 +84,7 @@ class Update
         //檢查有無 tad_meeting 的舊權限
         $sql         = 'SELECT count(*) FROM ' . $xoopsDB->prefix('group_permission') . " where gperm_name='tad_meeting'";
         $result      = $xoopsDB->query($sql);
-        list($count) = $xoopsDB->fetchRow($result);
+        list($count) = $xoopsDB->fetchRow($result) ?: [0];
         //沒有舊權限就返回
         if (empty($count)) {
             return false;
@@ -102,13 +104,12 @@ class Update
             //針對每個權限
             foreach ($permission as $gperm_itemid => $gperm_name) {
                 //找出擁有該權限的群組
-                $p_sql    = "SELECT `gperm_groupid`, `gperm_modid` FROM `" . $xoopsDB->prefix('group_permission') . "` where `gperm_name`='tad_meeting' and `gperm_itemid`='{$gperm_itemid}'";
-                $p_result = $xoopsDB->queryF($p_sql);
+                $p_sql    = 'SELECT `gperm_groupid`, `gperm_modid` FROM `' . $xoopsDB->prefix('group_permission') . '` WHERE `gperm_name` = ? AND `gperm_itemid` = ?';
+                $p_result = Utility::query($p_sql, 'si', ['tad_meeting', (int) $gperm_itemid]);
                 while (list($gperm_groupid, $gperm_modid) = $xoopsDB->fetchRow($p_result)) {
                     //寫入新權限
-                    $insert_sql = "INSERT INTO `" . $xoopsDB->prefix('group_permission') . "` (`gperm_groupid`, `gperm_itemid`, `gperm_modid`, `gperm_name`)
-                    VALUES('{$gperm_groupid}', '{$tad_meeting_cate_sn}', '{$gperm_modid}', '{$gperm_name}')";
-                    $xoopsDB->queryF($insert_sql);
+                    $insert_sql = 'INSERT INTO `' . $xoopsDB->prefix('group_permission') . '` (`gperm_groupid`, `gperm_itemid`, `gperm_modid`, `gperm_name`) VALUES (?, ?, ?, ?)';
+                    Utility::query($insert_sql, 'iiis', [(int) $gperm_groupid, (int) $tad_meeting_cate_sn, (int) $gperm_modid, $gperm_name]);
                 }
             }
         }

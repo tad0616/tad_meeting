@@ -2,6 +2,8 @@
 
 use XoopsModules\Tadtools\Utility;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }

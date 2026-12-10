@@ -5,8 +5,17 @@ require dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
 // 關閉除錯訊息
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
-$sn = Request::getInt('tad_meeting_cate_sn');
+
+//排序須以 POST 送出並通過權杖驗證（Ztree 會帶入權杖，不清除以便連續送出）
+if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check(false)) {
+    http_response_code(403);
+    exit(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+}
+$sn   = Request::getInt('tad_meeting_cate_sn');
 $sort = Request::getInt('sort');
+if (empty($sn)) {
+    exit(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');
+}
 
 $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting_cate') . '` SET `tad_meeting_cate_sort`=? WHERE `tad_meeting_cate_sn`=?';
 Utility::query($sql, 'ii', [$sort, $sn]) or die(_TAD_SORT_FAIL . ' (' . date('Y-m-d H:i:s') . ')');

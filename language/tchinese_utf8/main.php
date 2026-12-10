@@ -2,6 +2,7 @@
 xoops_loadLanguage('main', 'tadtools');
 
 //tad_meeting-list
+define('_MD_TADMEETIN_NAME', '會議系統');
 define('_MD_TADMEETIN_TAD_MEETING_CATE_SN', '會議類別');
 define('_MD_TADMEETIN_TAD_MEETING_DATETIME', '開會日期');
 define('_MD_TADMEETIN_TAD_MEETING_PLACE', '會議地點');

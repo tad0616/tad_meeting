@@ -23,11 +23,7 @@ h2>span.my {
     /* 不要粗體 */
     font-family: HanWangMingBlack, JfOpenhuninn, 'Noto Sans TC', Mamelon;
     /* 字型 */
-    background: -webkit-linear-gradient(rgb(89, 112, 134), rgb(33, 51, 51));
-    /* 漸層顏色 */
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #213333;
 
 }
 
@@ -45,11 +41,7 @@ h5>span.my {
     /* 不要粗體 */
     font-family: JfOpenhuninn, 'Noto Sans TC', Mamelon;
     /* 字型 */
-    background: -webkit-linear-gradient(rgb(126, 92, 64), rgb(92, 41, 56));
-    /* 漸層顏色 */
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #3d2430;
 }
 
 .my-title {
@@ -100,23 +92,114 @@ ul {
     line-height: 1.8;
 }
 
-.tooltip.bs-tooltip-right .arrow:before {
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
     border-right-color: #760c41 !important;
 }
 
-.tooltip.bs-tooltip-left .arrow:before {
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
     border-left-color: #760c41 !important;
 }
 
-.tooltip.bs-tooltip-bottom .arrow:before {
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
     border-bottom-color: #760c41 !important;
 }
 
-.tooltip.bs-tooltip-top .arrow:before {
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
     border-top-color: #760c41 !important;
 }
 
 .bar {
     text-align: center;
     margin: 3em auto;
+}
+
+/* 無障礙 AAA：對比至少 7:1、點擊目標至少 44px、焦點可見 */
+.btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-control,
+.form-select {
+    min-height: 44px;
+}
+
+.btn-primary {
+    --bs-btn-bg: #084298;
+    --bs-btn-border-color: #084298;
+    --bs-btn-hover-bg: #073a82;
+    --bs-btn-hover-border-color: #073a82;
+    --bs-btn-active-bg: #063270;
+    --bs-btn-active-border-color: #063270;
+    --bs-btn-disabled-bg: #084298;
+    --bs-btn-disabled-border-color: #084298;
+}
+
+.btn-danger {
+    --bs-btn-bg: #842029;
+    --bs-btn-border-color: #842029;
+    --bs-btn-hover-bg: #721c24;
+    --bs-btn-hover-border-color: #721c24;
+    --bs-btn-active-bg: #5f171e;
+    --bs-btn-active-border-color: #5f171e;
+    --bs-btn-disabled-bg: #842029;
+    --bs-btn-disabled-border-color: #842029;
+}
+
+.btn-success {
+    --bs-btn-bg: #0f5132;
+    --bs-btn-border-color: #0f5132;
+    --bs-btn-hover-bg: #0d462b;
+    --bs-btn-hover-border-color: #0d462b;
+    --bs-btn-active-bg: #0b3b24;
+    --bs-btn-active-border-color: #0b3b24;
+}
+
+.btn-secondary {
+    --bs-btn-bg: #343a40;
+    --bs-btn-border-color: #343a40;
+    --bs-btn-hover-bg: #2b3035;
+    --bs-btn-hover-border-color: #2b3035;
+    --bs-btn-active-bg: #23272b;
+    --bs-btn-active-border-color: #23272b;
+}
+
+.btn-warning {
+    --bs-btn-color: #000000;
+    --bs-btn-hover-color: #000000;
+    --bs-btn-active-color: #000000;
+    --bs-btn-disabled-color: #000000;
+}
+
+.btn-info {
+    --bs-btn-color: #000000;
+    --bs-btn-hover-color: #000000;
+    --bs-btn-active-color: #000000;
+    --bs-btn-disabled-color: #000000;
+}
+
+.alert-info {
+    --bs-alert-color: #032830;
+}
+
+.alert-success {
+    --bs-alert-color: #051b11;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

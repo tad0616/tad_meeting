@@ -2,15 +2,82 @@
 
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
+
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
 //判斷是否對該模組有管理權限
 if (!isset($tad_meeting_adm)) {
     $tad_meeting_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
 }
 /********************* 自訂函數 *********************/
+//目前入口檔名（避免直接輸出 $_SERVER['PHP_SELF']）
+function tad_meeting_self()
+{
+    return false !== strpos($_SERVER['SCRIPT_NAME'] ?? '', '/admin/') ? 'main.php' : 'index.php';
+}
+
+//狀態變更操作須以 POST 送出並通過 XOOPS 安全權杖驗證
+function tad_meeting_check_token($redirect = '')
+{
+    if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '') || !$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header($redirect ?: tad_meeting_self(), 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+}
+
+//刪除確認改以 POST 送出，權杖放在 POST body
+function tad_meeting_delete_confirm($func_name, $url, $var)
+{
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->setVar('method', 'post');
+    $parts = parse_url($url);
+    parse_str($parts['query'] ?? '', $fields);
+    unset($fields[$var]);
+    $fields['XOOPS_TOKEN_REQUEST'] = $GLOBALS['xoopsSecurity']->createToken();
+    $fields[] = $var;
+    $SweetAlert2->render($func_name, $parts['path'] ?? $url, $fields);
+}
+
+//目前使用者有指定分類權限的分類編號；模組管理員回傳 null 表示全部
+function tad_meeting_perm_cate_ids($perm_name)
+{
+    global $xoopsDB, $xoopsUser;
+    $modhandler = xoops_gethandler('module');
+    $module     = $modhandler->getByDirname('tad_meeting');
+    if (!is_object($module)) {
+        return [];
+    }
+    $module_id = (int) $module->mid();
+    if (is_object($xoopsUser) && $xoopsUser->isAdmin($module_id)) {
+        return null;
+    }
+    $groups = is_object($xoopsUser) ? array_map('intval', (array) $xoopsUser->getGroups()) : [XOOPS_GROUP_ANONYMOUS];
+    if (empty($groups)) {
+        return [];
+    }
+    $in_marks = implode(',', array_fill(0, count($groups), '?'));
+    $sql      = 'SELECT `gperm_itemid` FROM `' . $xoopsDB->prefix('group_permission') . "` WHERE `gperm_modid` = ? AND `gperm_name` = ? AND `gperm_groupid` IN ({$in_marks})";
+    $result   = Utility::query($sql, 'is' . str_repeat('i', count($groups)), array_merge([$module_id, (string) $perm_name], $groups)) or Utility::web_error($sql, __FILE__, __LINE__);
+    $ids      = [];
+    while (list($itemid) = $xoopsDB->fetchRow($result)) {
+        $ids[] = (int) $itemid;
+    }
+
+    return array_values(array_unique($ids));
+}
+
+//清理匯出檔名，避免路徑字元影響寫入路徑
+function tad_meeting_safe_filename($filename, $fallback = 'meeting')
+{
+    $filename = preg_replace('/[\\\/:*?"<>|\x00-\x1F]/u', '-', (string) $filename);
+    $filename = trim(str_replace(' ', '', $filename), '.');
+    $filename = mb_substr($filename, 0, 100);
+
+    return '' === $filename ? $fallback : $filename;
+}
+
 /**
  * @param string $tad_meeting_sn
  * @param string $tad_meeting_cate_sn
@@ -26,16 +93,21 @@ function tad_meeting_form($tad_meeting_sn = '', $tad_meeting_cate_sn = '')
     //抓取預設值
     if (!empty($tad_meeting_sn)) {
         $DBV = get_tad_meeting($tad_meeting_sn);
+        if (empty($DBV)) {
+            redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
+        }
+        //修改既有會議：以原資料所屬分類判斷建立權限
+        $create_meeting = Utility::power_chk('create_meeting', $DBV['tad_meeting_cate_sn']);
     } else {
         $DBV = [];
+        //新增會議：任一分類有建立權限即可開啟表單
+        $create_cate_ids = tad_meeting_perm_cate_ids('create_meeting');
+        $create_meeting  = null === $create_cate_ids || !empty($create_cate_ids);
     }
-
-    //判斷目前使用者是否有：建立會議
-    $create_meeting = Utility::power_chk('create_meeting', $DBV['tad_meeting_cate_sn']);
     $xoopsTpl->assign('create_meeting', $create_meeting);
 
     if (!$tad_meeting_adm and !$create_meeting) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
     }
 
     //預設值設定
@@ -72,9 +144,13 @@ function tad_meeting_form($tad_meeting_sn = '', $tad_meeting_cate_sn = '')
     $sql    = 'SELECT `tad_meeting_cate_sn`, `tad_meeting_cate_title` FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '` ORDER BY `tad_meeting_cate_sort`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
+    $create_cate_ids                   = tad_meeting_perm_cate_ids('create_meeting');
     $i                                 = 0;
     $tad_meeting_cate_sn_options_array = [];
     while (list($tad_meeting_cate_sn, $tad_meeting_cate_title) = $xoopsDB->fetchRow($result)) {
+        if (null !== $create_cate_ids && !in_array((int) $tad_meeting_cate_sn, $create_cate_ids, true)) {
+            continue;
+        }
         $tad_meeting_cate_sn_options_array[$i]['tad_meeting_cate_sn']    = $tad_meeting_cate_sn;
         $tad_meeting_cate_sn_options_array[$i]['tad_meeting_cate_title'] = $tad_meeting_cate_title;
         $i++;
@@ -86,11 +162,11 @@ function tad_meeting_form($tad_meeting_sn = '', $tad_meeting_cate_sn = '')
     $token      = new \XoopsFormHiddenToken();
     $token_form = $token->render();
     $xoopsTpl->assign('token_form', $token_form);
-    $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+    $xoopsTpl->assign('action', tad_meeting_self());
     $xoopsTpl->assign('next_op', $op);
 
     $meeting_place_arr = [];
-    $meeting_place     = explode(';', $xoopsModuleConfig['meeting_place']);
+    $meeting_place     = explode(';', (string) ($xoopsModuleConfig['meeting_place'] ?? ''));
     foreach ($meeting_place as $value) {
         $meeting_place_arr[] = trim($value);
     }
@@ -113,14 +189,11 @@ function insert_tad_meeting()
     //判斷目前使用者是否有：建立會議
     $create_meeting = Utility::power_chk('create_meeting', $tad_meeting_cate_sn);
     if (!$tad_meeting_adm and !$create_meeting) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
     }
 
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
-    }
+    tad_meeting_check_token();
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_meeting') . '` (
         `tad_meeting_title`,
@@ -158,16 +231,19 @@ function update_tad_meeting($tad_meeting_sn = '')
     $tad_meeting_chairman = Request::getString('tad_meeting_chairman');
     $tad_meeting_note     = Request::getString('tad_meeting_note');
 
-    $create_meeting = Utility::power_chk('create_meeting', $tad_meeting_cate_sn);
-    if (!$tad_meeting_adm and !$create_meeting) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+    //以原資料所屬分類與新分類同時判斷建立權限，避免把無權分類的會議移出並改寫
+    $DBV = get_tad_meeting($tad_meeting_sn);
+    if (empty($DBV)) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
+    }
+    $create_meeting     = Utility::power_chk('create_meeting', $DBV['tad_meeting_cate_sn']);
+    $create_meeting_new = Utility::power_chk('create_meeting', $tad_meeting_cate_sn);
+    if (!$tad_meeting_adm and (!$create_meeting or !$create_meeting_new)) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
     }
 
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
-    }
+    tad_meeting_check_token();
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting') . '` SET `tad_meeting_title` = ?, `tad_meeting_cate_sn` = ?, `tad_meeting_datetime` = ?, `tad_meeting_place` = ?, `tad_meeting_chairman` = ?, `tad_meeting_note` = ? WHERE `tad_meeting_sn` = ?';
     Utility::query($sql, 'sissssi', [$tad_meeting_title, $tad_meeting_cate_sn, $tad_meeting_datetime, $tad_meeting_place, $tad_meeting_chairman, $tad_meeting_note, $tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -179,41 +255,57 @@ function delete_tad_meeting($tad_meeting_sn = '')
 {
     global $xoopsDB, $tad_meeting_adm;
 
+    $tad_meeting_sn = (int) $tad_meeting_sn;
     if (empty($tad_meeting_sn)) {
         return;
     }
+    tad_meeting_check_token();
     $DBV = get_tad_meeting($tad_meeting_sn);
+    if (empty($DBV)) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
+    }
 
     $create_meeting = Utility::power_chk('create_meeting', $DBV['tad_meeting_cate_sn']);
     if (!$tad_meeting_adm and !$create_meeting) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
     }
 
-    $sql    = 'SELECT `tad_meeting_data_sn` FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_sn` = ' . $tad_meeting_sn;
-    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql    = 'SELECT `tad_meeting_data_sn` FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_sn` = ?';
+    $result = Utility::query($sql, 'i', [$tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     while (list($tad_meeting_data_sn) = $xoopsDB->fetchRow($result)) {
-        delete_tad_meeting_data($tad_meeting_data_sn);
+        delete_tad_meeting_data($tad_meeting_data_sn, true);
     }
 
-    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_meeting') . '` WHERE `tad_meeting_sn` = ' . $tad_meeting_sn;
-    Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_meeting') . '` WHERE `tad_meeting_sn` = ?';
+    Utility::query($sql, 'i', [$tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 }
 
 //刪除tad_meeting_data某筆資料資料
-function delete_tad_meeting_data($tad_meeting_data_sn = '')
+function delete_tad_meeting_data($tad_meeting_data_sn = '', $internal = false)
 {
-    global $xoopsDB, $tad_meeting_adm;
+    global $xoopsDB, $xoopsUser, $tad_meeting_adm;
 
+    $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
     if (empty($tad_meeting_data_sn)) {
         return;
     }
+    if (!$internal) {
+        tad_meeting_check_token();
+    }
     $data = get_tad_meeting_data($tad_meeting_data_sn);
-    $DBV  = get_tad_meeting($data['tad_meeting_sn']);
+    if (empty($data)) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
+    }
+    $DBV = get_tad_meeting($data['tad_meeting_sn']);
+    if (empty($DBV)) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
+    }
 
-    $post_meeting = Utility::power_chk('post_meeting', $DBV['tad_meeting_cate_sn']);
-    if (!$tad_meeting_adm and !$post_meeting) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+    //刪除報告須為管理員或報告擁有者（刪除整個會議時的內部呼叫已驗證會議建立權限）
+    $now_uid = is_object($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+    if (!$internal and !$tad_meeting_adm and $now_uid !== (int) $data['tad_meeting_data_uid']) {
+        redirect_header(tad_meeting_self(), 3, _TAD_PERMISSION_DENIED);
     }
 
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ?';
@@ -230,15 +322,15 @@ function get_tad_meeting_data($tad_meeting_data_sn = '')
     global $xoopsDB;
 
     if (empty($tad_meeting_data_sn)) {
-        return;
+        return null;
     }
     $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
-    $sql                 = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ' . $tad_meeting_data_sn;
-    $result              = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql                 = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ?';
+    $result              = Utility::query($sql, 'i', [$tad_meeting_data_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $data = $xoopsDB->fetchArray($result);
 
-    return $data;
+    return $data ?: null;
 }
 
 //以流水號取得某筆tad_meeting資料
@@ -247,14 +339,14 @@ function get_tad_meeting($tad_meeting_sn = '')
     global $xoopsDB;
 
     if (empty($tad_meeting_sn)) {
-        return;
+        return null;
     }
 
-    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting') . '` WHERE `tad_meeting_sn` =' . $tad_meeting_sn;
-    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting') . '` WHERE `tad_meeting_sn` = ?';
+    $result = Utility::query($sql, 'i', [(int) $tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
     $data   = $xoopsDB->fetchArray($result);
 
-    return $data;
+    return $data ?: null;
 }
 
 //以流水號取得某筆tad_meeting_cate資料
@@ -263,15 +355,15 @@ function get_tad_meeting_cate($tad_meeting_cate_sn = '')
     global $xoopsDB;
 
     if (empty($tad_meeting_cate_sn)) {
-        return;
+        return null;
     }
     $tad_meeting_cate_sn = (int) $tad_meeting_cate_sn;
-    $sql                 = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '` WHERE `tad_meeting_cate_sn` = ' . $tad_meeting_cate_sn;
-    $result              = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $sql                 = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '` WHERE `tad_meeting_cate_sn` = ?';
+    $result              = Utility::query($sql, 'i', [$tad_meeting_cate_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $data = $xoopsDB->fetchArray($result);
 
-    return $data;
+    return $data ?: null;
 }
 
 //列出所有tad_meeting_data資料
@@ -284,16 +376,24 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
     $TadUpFiles = new TadUpFiles('tad_meeting');
 
     $meeting_unit_arr = [];
-    $meeting_unit     = explode(';', $xoopsModuleConfig['meeting_unit']);
+    $meeting_unit     = explode(';', (string) ($xoopsModuleConfig['meeting_unit'] ?? ''));
     foreach ($meeting_unit as $value) {
-        $meeting_unit_arr[] = "'" . trim($value) . "'";
+        $meeting_unit_arr[] = trim($value);
     }
 
-    $meeting_unit_str = implode(',', $meeting_unit_arr);
-    $tad_meeting_sn   = (int) $tad_meeting_sn;
-    $orderby          = ('tad_meeting_data_sort' === $xoopsModuleConfig['orderby']) ? '`tad_meeting_data_sort`' : "FIELD(`tad_meeting_data_unit`, {$meeting_unit_str}), `tad_meeting_data_sort`";
-    $sql              = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . "` WHERE tad_meeting_sn = '$tad_meeting_sn' ORDER BY $orderby";
-    $result           = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $tad_meeting_sn = (int) $tad_meeting_sn;
+    if ('tad_meeting_data_sort' === ($xoopsModuleConfig['orderby'] ?? '')) {
+        $orderby = '`tad_meeting_data_sort`';
+        $params  = [$tad_meeting_sn];
+        $types   = 'i';
+    } else {
+        $unit_marks = implode(',', array_fill(0, count($meeting_unit_arr), '?'));
+        $orderby    = "FIELD(`tad_meeting_data_unit`, {$unit_marks}), `tad_meeting_data_sort`";
+        $params     = array_merge([$tad_meeting_sn], $meeting_unit_arr);
+        $types      = 'i' . str_repeat('s', count($meeting_unit_arr));
+    }
+    $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('tad_meeting_data') . "` WHERE `tad_meeting_sn` = ? ORDER BY {$orderby}";
+    $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     $i           = 1;
@@ -309,8 +409,7 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
             $uid_name = \XoopsUser::getUnameFromId($tad_meeting_data_uid, 0);
         }
 
-        //過濾讀出的變數值
-        $tad_meeting_data_title        = $myts->htmlSpecialChars($tad_meeting_data_title);
+        //標題於樣板以 |escape 輸出；內容維持 displayTarea（富文字政策待使用者決定）
         $tad_meeting_data_content_html = $myts->displayTarea($tad_meeting_data_content, 0, 1, 0, 1, 1);
 
         $all_content[$i]['tad_meeting_data_sn']           = $tad_meeting_data_sn;
@@ -340,15 +439,15 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
         return $all_content;
     }
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render(
+    tad_meeting_delete_confirm(
         'delete_tad_meeting_data_func',
-        "{$_SERVER['PHP_SELF']}?op=delete_tad_meeting_data&tad_meeting_sn={$tad_meeting_sn}&tad_meeting_data_sn=",
+        "index.php?op=delete_tad_meeting_data&tad_meeting_sn={$tad_meeting_sn}&tad_meeting_data_sn=",
         'tad_meeting_data_sn'
     );
 
+    $xoopsTpl->assign('sort_token', $GLOBALS['xoopsSecurity']->createToken());
     $xoopsTpl->assign('tad_meeting_data_jquery_ui', Utility::get_jquery(true));
-    $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+    $xoopsTpl->assign('action', tad_meeting_self());
     $xoopsTpl->assign('all_data_content', $all_content);
 }
 
@@ -373,10 +472,11 @@ function number2chinese($num, $type = '')
     $retval = $mode ? '' : '';
 
     //小數部分
-    if (mb_strpos($num, '.')) {
+    if (mb_strpos((string) $num, '.')) {
         list($num, $dec) = explode('.', $num);
         $dec             = (string) round($dec, 2);
         if ($mode) {
+            $dec     = str_pad($dec, 2, '0');
             $retval .= "{$char[$dec['0']]}角{$char[$dec['1']]}分";
         } else {
             for ($i = 0, $c = mb_strlen($dec); $i < $c; $i++) {

@@ -17,7 +17,7 @@ Utility::get_jquery(true);
 
 $item_list = [];
 $sql = 'SELECT `tad_meeting_cate_sn`, `tad_meeting_cate_title` FROM `' . $xoopsDB->prefix('tad_meeting_cate') . '`';
-$result = $xoopsDB->query($sql) or redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADUP_DB_ERROR1);
+$result = $xoopsDB->query($sql) or redirect_header('power.php', 3, _MA_TADUP_DB_ERROR1);
 while (list($tad_meeting_cate_sn, $tad_meeting_cate_title) = $xoopsDB->fetchRow($result)) {
     $item_list[$tad_meeting_cate_sn] = $tad_meeting_cate_title;
 }
@@ -35,6 +35,8 @@ $permission['sort_meeting'] = _MA_TADMEETIN_CAN_SORT_CATE;
 $EasyResponsiveTabs = new EasyResponsiveTabs('#grouppermformTab', 'default');
 $EasyResponsiveTabs->render();
 
+$title = [];
+$form  = [];
 foreach ($permission as $item => $perm_desc) {
     $formi = new \XoopsGroupPermForm('', $module_id, $item, $perm_desc);
     foreach ($item_list as $item_id => $item_name) {

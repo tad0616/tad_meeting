@@ -176,7 +176,7 @@ div.rmmenuicon a {
     border: 0.07143rem solid #CCCCCC;
     padding: 0.14286rem 0.35714rem 0.07143rem 0.35714rem;
     margin: 0.21429rem;
-    color: #666666;
+    color: #333333;
 
     background-color: #f0f0f0;
     -moz-border-radius: 0.42857rem;
@@ -195,7 +195,7 @@ div.rmmenuicon a span {
 div.rmmenuicon a:hover{
     background-color: #FFF6C1;
     border: 0.07143rem solid #FF9900;
-    color: #1E90FF;
+    color: #0b3d66;
 }
 div.rmmenuicon a:hover span{
     text-decoration: none;
@@ -203,7 +203,7 @@ div.rmmenuicon a:hover span{
 
 div.CPbigTitle{
     font-size: 0.85714rem;
-    color: #606060;
+    color: #4d4d4d;
     background: no-repeat left top;
     font-weight: bold;
     height: 2.14286rem;

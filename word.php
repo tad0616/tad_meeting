@@ -8,6 +8,9 @@ require_once __DIR__ . '/function.php';
 $tad_meeting_sn = Request::getInt('tad_meeting_sn');
 
 $tad_meeting = get_tad_meeting($tad_meeting_sn);
+if (empty($tad_meeting)) {
+    redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+}
 
 //判斷目前使用者是否有：觀看會議內容
 $view_meeting = Utility::power_chk('view_meeting', $tad_meeting['tad_meeting_cate_sn']);
@@ -18,8 +21,8 @@ if (! $view_meeting) {
 //取得分類資料(tad_meeting_cate)
 $tad_meeting_cate_arr = get_tad_meeting_cate($tad_meeting['tad_meeting_cate_sn']);
 
-$page_title = "{$xoopsModuleConfig['file_title']}{$tad_meeting['tad_meeting_title']}";
-$filename   = str_replace(' ', '', $page_title);
+$page_title = ($xoopsModuleConfig['file_title'] ?? '') . $tad_meeting['tad_meeting_title'];
+$filename   = tad_meeting_safe_filename($page_title);
 
 require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
 $PHPWord = new \PhpOffice\PhpWord\PhpWord();
@@ -51,7 +54,7 @@ $paraStyle        = ['align' => 'center'];
 
 $table->addRow(); //新增一列
 $table->addCell(1500, $cellStyle)->addText(_MD_TADMEETIN_TAD_MEETING_CATE_SN, $headStyle, $paraStyle);
-$table->addCell(3100, $cellStyle)->addText($tad_meeting_cate_arr['tad_meeting_cate_title'], $fontStyle, $paraStyle);
+$table->addCell(3100, $cellStyle)->addText(($tad_meeting_cate_arr['tad_meeting_cate_title'] ?? ''), $fontStyle, $paraStyle);
 $table->addCell(1500, $cellStyle)->addText(_MD_TADMEETIN_TAD_MEETING_DATETIME, $headStyle, $paraStyle);
 $table->addCell(3100, $cellStyle)->addText($tad_meeting['tad_meeting_datetime'], $fontStyle, $paraStyle);
 
@@ -88,15 +91,17 @@ foreach ($meeting_data as $i => $data) {
     $section->addTextBreak(1);
 }
 
-//內容設定
-$filename = str_replace([" ", "/"], ["", "-"], $filename);
-// $filename = iconv("UTF-8", "Big5", $filename);
+//內容設定（檔名已於上方清理路徑字元）
 $objWriter = \PhpOffice\PhpWord\IOFactory::createWriter($PHPWord, 'Word2007');
 header('Cache-Control: max-age=0');
 header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-header("Content-Disposition: attachment;filename={$filename}.docx");
+header('Content-Disposition: attachment;filename="' . $filename . '.docx"');
 
 // $objWriter->save('php://output');
-$objWriter->save(XOOPS_ROOT_PATH . "/uploads/tad_meeting/tmp/{$filename}.docx");
-header("location: " . XOOPS_URL . "/uploads/tad_meeting/tmp/{$filename}.docx");
+$tmp_dir = XOOPS_ROOT_PATH . '/uploads/tad_meeting/tmp';
+if (!is_dir($tmp_dir)) {
+    mkdir($tmp_dir, 0755, true);
+}
+$objWriter->save("{$tmp_dir}/{$filename}.docx");
+header('location: ' . XOOPS_URL . '/uploads/tad_meeting/tmp/' . rawurlencode($filename) . '.docx');
 exit;

@@ -1,7 +1,7 @@
 <div id="grouppermformTab">
     <ul class="resp-tabs-list vert">
         <{foreach from=$title item=power_title}>
-            <li> <{$power_title|default:''}> </li>
+            <li> <{$power_title|default:''|escape}> </li>
         <{/foreach}>
     </ul>
 
