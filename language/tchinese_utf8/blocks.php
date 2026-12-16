@@ -18,3 +18,5 @@
  **/
 define('_MB_TAD_MEETING_SHOW1_OPT0', '顯示資料數');
 define('_MB_TAD_MEETING_SHOW1_OPT1', '僅顯示今天以後的會議');
+define('_MB_TAD_MEETING_MORE', '更多會議');
+define('_MB_TAD_MEETING_MORE_DESC', '查看所有會議');

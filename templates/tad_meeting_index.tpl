@@ -7,8 +7,9 @@
 <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function () {
         if (window.bootstrap && bootstrap.Tooltip) {
-            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
-                new bootstrap.Tooltip(el);
+            //僅初始化模組內的提示框，避免影響佈景與其他區塊
+            document.querySelectorAll('.mod-tad-meeting [data-bs-toggle="tooltip"]').forEach(function (el) {
+                new bootstrap.Tooltip(el, { customClass: 'tm-tooltip' });
             });
         }
     });

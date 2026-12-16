@@ -42,8 +42,16 @@ function tad_meeting_show1($options)
     $block = [];
     $i     = 0;
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        $block[$i] = $all;
+        $block[$i]         = $all;
+        $block[$i]['date'] = substr((string) $all['tad_meeting_datetime'], 0, 10);
         $i++;
+    }
+
+    //區塊可能出現在其他模組頁面，獨立載入輕量樣式
+    global $xoTheme;
+    if (isset($xoTheme) && !empty($block)) {
+        $block_css = dirname(__DIR__) . '/css/block.css';
+        $xoTheme->addStylesheet('modules/tad_meeting/css/block.css?v=' . (file_exists($block_css) ? filemtime($block_css) : time()));
     }
 
     return $block;

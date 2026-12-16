@@ -78,6 +78,43 @@ function tad_meeting_safe_filename($filename, $fallback = 'meeting')
     return '' === $filename ? $fallback : $filename;
 }
 
+//將報告內容轉為安全 HTML：全部跳脫、保留換行，並把網址轉為可點選連結
+function tad_meeting_content_html($text)
+{
+    $text = (string) $text;
+    if ('' === $text) {
+        return '';
+    }
+
+    $pattern = '~(?:https?://|www\.)[^\s<>"\'（）【】「」『』、。，！？；：…\p{Han}]+~iu';
+    if (!preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE)) {
+        return nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
+    }
+
+    $html   = '';
+    $offset = 0;
+    foreach ($matches[0] as [$url, $pos]) {
+        //移除結尾標點，右括號多於左括號時逐一移除
+        $url = rtrim($url, '.,;:!?');
+        while (')' === substr($url, -1) && substr_count($url, '(') < substr_count($url, ')')) {
+            $url = substr($url, 0, -1);
+        }
+        if (in_array(strtolower($url), ['http://', 'https://', 'www.'], true)) {
+            continue;
+        }
+
+        $href = 0 === stripos($url, 'www.') ? 'https://' . $url : $url;
+        $html .= htmlspecialchars(substr($text, $offset, $pos - $offset), ENT_QUOTES, 'UTF-8');
+        $html .= '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer">'
+            . htmlspecialchars($url, ENT_QUOTES, 'UTF-8')
+            . '<span class="visually-hidden">' . htmlspecialchars(_MD_TADMEETIN_NEW_WINDOW, ENT_QUOTES, 'UTF-8') . '</span></a>';
+        $offset = $pos + strlen($url);
+    }
+    $html .= htmlspecialchars(substr($text, $offset), ENT_QUOTES, 'UTF-8');
+
+    return nl2br($html);
+}
+
 /**
  * @param string $tad_meeting_sn
  * @param string $tad_meeting_cate_sn
@@ -409,8 +446,8 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
             $uid_name = \XoopsUser::getUnameFromId($tad_meeting_data_uid, 0);
         }
 
-        //標題於樣板以 |escape 輸出；內容採純文字跳脫＋換行
-        $tad_meeting_data_content_html = nl2br(htmlspecialchars((string) $tad_meeting_data_content, ENT_QUOTES, 'UTF-8'));
+        //標題於樣板以 |escape 輸出；內容採純文字跳脫＋換行，網址轉為連結
+        $tad_meeting_data_content_html = tad_meeting_content_html($tad_meeting_data_content);
 
         $all_content[$i]['tad_meeting_data_sn']           = $tad_meeting_data_sn;
         $all_content[$i]['tad_meeting_data_unit']         = $tad_meeting_data_unit;

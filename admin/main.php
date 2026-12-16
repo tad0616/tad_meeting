@@ -74,6 +74,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('tad_meeting_adm', $tad_meeting_adm);
+$xoopsTpl->assign('tm_in_admin', true);
 require_once __DIR__ . '/footer.php';
 
 /*-----------功能函數區--------------*/

@@ -18,3 +18,5 @@
  **/
 define('_MB_TAD_MEETING_SHOW1_OPT0', 'Show data');
 define('_MB_TAD_MEETING_SHOW1_OPT1', 'Show only meetings from today onwards');
+define('_MB_TAD_MEETING_MORE', 'More meetings');
+define('_MB_TAD_MEETING_MORE_DESC', 'View all meetings');

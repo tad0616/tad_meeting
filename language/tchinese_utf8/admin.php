@@ -34,3 +34,6 @@ define('_MA_TADMEETIN_CAN_SORT_CATE', '設定該群組可「排序會議」的�
 define('_MA_TADMEETIN_ALL_OK', '全部開放');
 define('_MA_TADMEETIN_ONLY_ROOT', '僅管理員');
 define('_MA_TADMEETIN_ALL_MEETING', '所有會議');
+define('_MA_TADMEETIN_BASIC_SETTING', '基本設定');
+define('_MA_TADMEETIN_PERM_SETTING', '權限設定');
+define('_MA_TADMEETIN_MULTI_SELECT_HINT', '可按住 Ctrl（Mac 為 Command）鍵複選多個群組。');

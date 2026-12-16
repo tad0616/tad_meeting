@@ -36,8 +36,10 @@
                             <a href="javascript:delete_tad_meeting_cate_func(<{$cate.tad_meeting_cate_sn|default:''|escape}>);" class="btn btn-danger" aria-label="<{$smarty.const._TAD_DEL}>：<{$cate.tad_meeting_cate_title|default:''|escape}>"><i class="fa fa-times" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
                         <{/if}>
                         <a href="main.php?op=tad_meeting_cate_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''|escape:'url'}>" class="btn btn-warning" aria-label="<{$smarty.const._TAD_EDIT}>：<{$cate.tad_meeting_cate_title|default:''|escape}>"><i class="fa fa-pen-to-square" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}></a>
-                        <a href="main.php?op=tad_meeting_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''|escape:'url'}>" class="btn btn-primary" aria-label="<{$smarty.const._TAD_ADD}>：<{$cate.tad_meeting_cate_title|default:''|escape}>"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._TAD_ADD}></a>
+                        <a href="main.php?op=tad_meeting_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''|escape:'url'}>" class="btn btn-primary" aria-label="<{$smarty.const._MD_TADMEETIN_ADD_MEETING}>：<{$cate.tad_meeting_cate_title|default:''|escape}>"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_ADD_MEETING}></a>
                     </div>
+                <{elseif $now_op=="tad_meeting_cate_form"}>
+                    <h1 class="my"><{$smarty.const._TAD_ADD_CATE}></h1>
                 <{else}>
                     <h1 class="my"><{$smarty.const._MA_TADMEETIN_ALL_MEETING}></h1>
                 <{/if}>

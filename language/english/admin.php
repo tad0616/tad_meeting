@@ -35,3 +35,6 @@ define('_MA_TADMEETIN_CAN_SORT_CATE', 'Set the categories in which the group can
 define('_MA_TADMEETIN_ALL_OK', 'Open All');
 define('_MA_TADMEETIN_ONLY_ROOT', 'Administrators Only');
 define('_MA_TADMEETIN_ALL_MEETING', 'All Conferences');
+define('_MA_TADMEETIN_BASIC_SETTING', 'Basic settings');
+define('_MA_TADMEETIN_PERM_SETTING', 'Permissions');
+define('_MA_TADMEETIN_MULTI_SELECT_HINT', 'Hold Ctrl (Command on Mac) to select multiple groups.');

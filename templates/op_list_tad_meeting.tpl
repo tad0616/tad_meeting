@@ -3,7 +3,7 @@
         <h2 id="tad-meeting-list-caption" class="my"><{$smarty.const._MD_TADMEETIN_INDEX}></h2>
         <span class="tm-count-badge"><{$meeting_count|default:0|escape}></span>
     </div>
-    <{if $tad_meeting_adm or $create_meeting}>
+    <{if ($tad_meeting_adm|default:false or $create_meeting|default:false) and !($tm_in_admin|default:false and $tad_meeting_cate_sn|default:0 > 0)}>
         <div>
             <a href="<{$xoops_url}>/modules/tad_meeting/index.php?op=tad_meeting_form&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''|escape:'url'}>" class="btn btn-primary"><i class="fa fa-plus" aria-hidden="true"></i> <{$smarty.const._MD_TADMEETIN_ADD_MEETING}></a>
         </div>

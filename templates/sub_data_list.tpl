@@ -8,7 +8,8 @@
                         $("#tad_meeting_data_save_msg").html(theResponse);
                     });
                 }
-                $("#tad_meeting_data_sort").sortable({ opacity: 0.6, cursor: "move", update: function() {
+                //只允許拖曳排序圖示，避免整段內容無法選取、複製或點選連結
+                $("#tad_meeting_data_sort").sortable({ handle: ".tad-meeting-drag", opacity: 0.6, cursor: "move", update: function() {
                     tadMeetingSaveSort($(this).sortable("serialize"));
                 }
                 });
@@ -61,7 +62,7 @@
                 <{if $tad_meeting_adm or $now_uid==$data.tad_meeting_data_uid or $sort_meeting|default:false}>
                     <div class="tm-report-actions">
                         <{if $sort_meeting|default:false}>
-                            <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" style="cursor: s-resize;" alt="" aria-hidden="true">
+                            <img src="<{$xoops_url}>/modules/tadtools/treeTable/images/updown_s.png" class="tad-meeting-drag" style="cursor: move;" alt="" aria-hidden="true">
                             <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="up" aria-label="<{$smarty.const._TAD_SORTABLE}> ↑：<{$data.tad_meeting_data_title|escape}>">↑</button>
                             <button type="button" class="btn btn-secondary tad-meeting-move" data-dir="down" aria-label="<{$smarty.const._TAD_SORTABLE}> ↓：<{$data.tad_meeting_data_title|escape}>">↓</button>
                         <{/if}>

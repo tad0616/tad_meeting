@@ -1,15 +1,17 @@
-/* tad_meeting 模組專屬樣式（modern-clean＋青黛深藍 AAA 高對比） */
+/* tad_meeting 模組專屬樣式（modern-clean＋松柏墨綠 AAA 高對比） */
 /* 所有規則限定在 .mod-tad-meeting 命名空間內，不污染全站佈景 */
 
 .mod-tad-meeting {
-    --mod-primary: #0a3d91;
-    --mod-primary-hover: #08306f;
-    --mod-panel-bg: #f8f9fa;
+    --mod-primary: #14532d;
+    --mod-primary-hover: #0f3f22;
+    --mod-primary-active: #0a2e18;
+    --mod-primary-soft: #e8f1ea;
+    --mod-panel-bg: #f6f9f6;
     --mod-surface-bg: #ffffff;
-    --mod-muted: #4d4d4d;
+    --mod-muted: #46534a;
     --mod-text: #1f2937;
-    --mod-border: #dee2e6;
-    --mod-border-soft: #e9ecef;
+    --mod-border: #d3ddd5;
+    --mod-border-soft: #e4ebe5;
     --mod-radius: 0.5rem;
 }
 
@@ -159,8 +161,8 @@
 
 /* 會議備註與匯出工具列 */
 .mod-tad-meeting .tm-note-box {
-    background: #eef4fc;
-    color: #072c6b;
+    background: var(--mod-primary-soft);
+    color: #0f3f22;
     border-left: 4px solid var(--mod-primary);
     border-radius: var(--mod-radius);
     padding: 1rem 1.25rem;
@@ -313,7 +315,7 @@
 }
 
 .mod-tad-meeting .tm-table > tbody > tr:hover > td {
-    background-color: #f3f6fb;
+    background-color: #f1f6f2;
 }
 
 .mod-tad-meeting .tm-table a:not(.btn) {
@@ -335,29 +337,17 @@
     gap: 0.375rem;
 }
 
-/* Tooltip */
-.tooltip-inner {
-    max-width: 42.85714rem;
+/* Tooltip（僅限模組內以 customClass: tm-tooltip 初始化者，不影響全站） */
+.tm-tooltip {
+    --bs-tooltip-bg: #14532d;
+    --bs-tooltip-color: #ffffff;
+    --bs-tooltip-max-width: 42.85714rem;
+}
+
+.tm-tooltip .tooltip-inner {
     font-size: 0.95em;
-    background-color: #0a3d91;
     box-shadow: 0.14286rem 0.14286rem 0.35714rem 0 rgba(0, 0, 0, 0.35);
     line-height: 1.7;
-}
-
-.tooltip.bs-tooltip-end .tooltip-arrow::before {
-    border-right-color: #0a3d91 !important;
-}
-
-.tooltip.bs-tooltip-start .tooltip-arrow::before {
-    border-left-color: #0a3d91 !important;
-}
-
-.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
-    border-bottom-color: #0a3d91 !important;
-}
-
-.tooltip.bs-tooltip-top .tooltip-arrow::before {
-    border-top-color: #0a3d91 !important;
 }
 
 /* 無障礙 AAA：按鈕置中、44x44 觸控目標、高對比 >= 7:1、防後台連結覆蓋 */
@@ -387,8 +377,8 @@
     --bs-btn-hover-bg: var(--mod-primary-hover);
     --bs-btn-hover-border-color: var(--mod-primary-hover);
     --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: #062557;
-    --bs-btn-active-border-color: #062557;
+    --bs-btn-active-bg: var(--mod-primary-active);
+    --bs-btn-active-border-color: var(--mod-primary-active);
     color: #ffffff !important;
 }
 
@@ -494,4 +484,134 @@
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* 表單面板：無外框淺色底、標籤置於欄位上方 */
+.mod-tad-meeting .tm-form-panel {
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1.25rem 1.5rem 1.5rem;
+    margin: 1.25rem 0;
+}
+
+.mod-tad-meeting .tm-form-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mod-primary);
+}
+
+.mod-tad-meeting .tm-form-section + .tm-form-section {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--mod-border);
+}
+
+.mod-tad-meeting .tm-form-section-title {
+    margin: 0 0 0.875rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--mod-text);
+}
+
+.mod-tad-meeting .tm-form-panel .form-label {
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+    color: var(--mod-text);
+}
+
+.mod-tad-meeting .tm-form-panel .form-control,
+.mod-tad-meeting .tm-form-panel .form-select {
+    background-color: #ffffff;
+    border-color: var(--mod-border);
+}
+
+.mod-tad-meeting .tm-form-panel .form-control:focus,
+.mod-tad-meeting .tm-form-panel .form-select:focus {
+    border-color: var(--mod-primary);
+    box-shadow: 0 0 0 0.2rem rgba(20, 83, 45, 0.2);
+}
+
+.mod-tad-meeting .tm-form-panel .form-check-input:checked {
+    background-color: var(--mod-primary);
+    border-color: var(--mod-primary);
+}
+
+.mod-tad-meeting .tm-form-hint {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--mod-muted);
+}
+
+.mod-tad-meeting .tm-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.mod-tad-meeting .tm-form-actions .btn {
+    min-width: 8rem;
+}
+
+.mod-tad-meeting .tm-report-toggle {
+    display: flex;
+    justify-content: center;
+    margin: 2rem auto 0;
+}
+
+/* 分類權限：群組多選清單滿版 */
+.mod-tad-meeting .tm-perm-grid select {
+    width: 100%;
+    min-height: 10rem;
+    padding: 0.375rem;
+    background-color: #ffffff;
+    border: 1px solid var(--mod-border);
+    border-radius: 0.375rem;
+}
+
+/* 報告拖曳排序把手 */
+.mod-tad-meeting .tad-meeting-drag {
+    cursor: move;
+}
+
+/* 停用按鈕仍維持可讀對比 */
+.mod-tad-meeting .btn.disabled,
+.mod-tad-meeting .btn:disabled {
+    opacity: 1;
+    color: #3d3d3d !important;
+    background-color: #e2e5e3;
+    border-color: #c4cbc6;
+}
+
+/* 表格外層只做水平捲動，避免 1px 誤差產生多餘的垂直捲軸 */
+.mod-tad-meeting .tm-table-region,
+.mod-tad-meeting .bootstrap-table .fixed-table-container .fixed-table-body {
+    overflow-y: hidden;
+}
+
+/* 後台：統一字型，避免沿用後台佈景的襯線字 */
+.mod-tad-meeting-admin {
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+.mod-tad-meeting-admin h1.my {
+    font-size: 1.75rem;
+}
+
+/* 報告內容中的連結 */
+.mod-tad-meeting .tm-report-body a:not(.btn) {
+    color: var(--mod-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
+}
+
+.mod-tad-meeting .tm-report-body a:not(.btn):hover {
+    color: var(--mod-primary-hover);
+    text-decoration-thickness: 2px;
 }

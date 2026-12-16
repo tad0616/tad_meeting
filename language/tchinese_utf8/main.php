@@ -32,6 +32,8 @@ define('_MD_TADMEETIN_DOWNLOAD', '下載會議記錄：');
 define('_MD_TADMEETIN_DOWNLOAD_PDF', 'PDF 檔');
 define('_MD_TADMEETIN_DOWNLOAD_WORD', 'Word 檔');
 define('_MD_TADMEETIN_NONE', '無');
+define('_MD_TADMEETIN_NEW_WINDOW', '（另開新視窗）');
+define('_MD_TADMEETIN_CONTENT_HINT', '內容中的網址（http:// 或 https:// 開頭）會自動轉為可點選的連結。');
 define('_MD_TADMEETIN_COMMA', '、');
 
 define('_MD_TADMEETIN_ORDERBY_OPT1', '自動排序（依據「處室設定」順序）');

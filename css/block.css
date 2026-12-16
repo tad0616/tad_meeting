@@ -1,0 +1,98 @@
+/* tad_meeting 會議列表區塊（松柏墨綠 AAA 高對比，僅限 .mod-tad-meeting-block） */
+.mod-tad-meeting-block {
+    --tm-block-primary: #14532d;
+    --tm-block-primary-hover: #0f3f22;
+    --tm-block-muted: #46534a;
+    --tm-block-border: #e4ebe5;
+    --tm-block-hover-bg: #f1f6f2;
+    container-type: inline-size;
+}
+
+.mod-tad-meeting-block .tm-block-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mod-tad-meeting-block .tm-block-list li {
+    border-bottom: 1px solid var(--tm-block-border);
+}
+
+.mod-tad-meeting-block .tm-block-list li:last-child {
+    border-bottom: 0;
+}
+
+.mod-tad-meeting-block .tm-block-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 44px;
+    padding: 0.45rem 0.25rem;
+    color: var(--tm-block-primary);
+    text-decoration: none;
+    border-radius: 0.25rem;
+}
+
+.mod-tad-meeting-block .tm-block-list a:hover {
+    background-color: var(--tm-block-hover-bg);
+    color: var(--tm-block-primary-hover);
+}
+
+.mod-tad-meeting-block .tm-block-list a:hover .tm-block-title {
+    text-decoration: underline;
+}
+
+.mod-tad-meeting-block .tm-block-date {
+    font-size: 0.8125rem;
+    color: var(--tm-block-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.mod-tad-meeting-block .tm-block-title {
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* 寬欄時日期與標題同列 */
+@container (min-width: 420px) {
+    .mod-tad-meeting-block .tm-block-list a {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .mod-tad-meeting-block .tm-block-date {
+        flex: 0 0 auto;
+    }
+}
+
+.mod-tad-meeting-block .tm-block-more {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+.mod-tad-meeting-block .tm-block-more a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--tm-block-primary);
+    border-radius: 999px;
+    color: var(--tm-block-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mod-tad-meeting-block .tm-block-more a:hover {
+    background-color: var(--tm-block-primary);
+    color: #ffffff;
+}
+
+.mod-tad-meeting-block a:focus-visible {
+    outline: 3px solid #000000;
+    outline-offset: 2px;
+}

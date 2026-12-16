@@ -32,6 +32,8 @@ define('_MD_TADMEETIN_DOWNLOAD', 'Download meeting record: ');
 define('_MD_TADMEETIN_DOWNLOAD_PDF', 'PDF');
 define('_MD_TADMEETIN_DOWNLOAD_WORD', 'Word');
 define('_MD_TADMEETIN_NONE', 'No');
+define('_MD_TADMEETIN_NEW_WINDOW', ' (opens in a new window)');
+define('_MD_TADMEETIN_CONTENT_HINT', 'Web addresses (starting with http:// or https://) in the content become clickable links automatically.');
 define('_MD_TADMEETIN_COMMA', ',');
 
 define('_MD_TADMEETIN_ORDERBY_OPT1', 'Automatic Sorting (in order of "Preferences")');
