@@ -1,3 +1,11 @@
+tad_meeting 3.4 (Released 2026-12-16)
+====================================
+1. Web addresses in report content are now clickable links
+2. Fixed report text not being selectable or copyable for users with sorting permission
+3. Switched frontend and backend to a high-contrast pine green palette, with clean panel layouts for meeting, report, and category forms
+4. Redesigned the meeting list block as a date + title list that adapts to narrow sidebars and wide columns
+5. Added a note to the report form that web addresses become links automatically
+
 tad_meeting 3.3 (Released 2026-12-10)
 ====================================
 1. Added support for PHP 8.3–8.5 and XOOPS 2.5.11/2.7.x; updated minimum requirements to PHP 8.3 and XOOPS 2.5.11

@@ -15,7 +15,7 @@ $modversion['image']       = 'images/logo.png';
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026-12-10'; // release: 2026-12-10 v3.3
+$modversion['release_date']        = '2026-12-16'; // release: 2026-12-16 v3.4 (links & UI)
 $modversion['module_website_url']  = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_TADMEETIN_AUTHOR_WEB;
 $modversion['module_status']       = 'release';
