@@ -1,4 +1,4 @@
-tad_meeting 3.5 (Unreleased)
+tad_meeting 3.5 (Released 2026-12-23)
 ====================================
 1. Report order can now be fine-tuned manually in each meeting even when automatic sorting is used
 2. Added a "Restore automatic sorting" button to clear a meeting's manual adjustments
