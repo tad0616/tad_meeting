@@ -33,6 +33,6 @@ define('_MI_TADMEETIN_FILE_TITLE_DESC', 'For generating file title and file name
 define('_MI_TADMEETIN_FILE_TITLE_DEFAULT', 'OO City OO National Primary School OO Academic Year O');
 
 define('_MI_TADMEETIN_ORDERBY', 'Meeting Content Sorter');
-define('_MI_TADMEETIN_ORDERBY_DESC', 'It will be used on all reports and pages');
+define('_MI_TADMEETIN_ORDERBY_DESC', 'It will be used on all reports and pages. With auto-sort, the order can still be fine-tuned manually in each meeting.');
 define('_MI_TADMEETIN_ORDERBY_OPT1', 'Auto-sort (based on the order of office settings)');
 define('_MI_TADMEETIN_ORDERBY_OPT2', 'Custom Ordering');

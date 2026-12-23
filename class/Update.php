@@ -120,6 +120,22 @@ class Update
     }
 
     /**
+     * 新增會議的「已手動微調」欄位（自動排序模式使用，可安全重跑）
+     * @return bool
+     */
+    public static function add_manual_sort_column()
+    {
+        global $xoopsDB;
+        $table  = $xoopsDB->prefix('tad_meeting');
+        $result = $xoopsDB->queryF("SHOW COLUMNS FROM `{$table}` LIKE 'tad_meeting_manual_sort'");
+        if ($result && 0 == $xoopsDB->getRowsNum($result)) {
+            return (bool) $xoopsDB->queryF("ALTER TABLE `{$table}` ADD `tad_meeting_manual_sort` TINYINT(1) UNSIGNED NOT NULL DEFAULT '0' COMMENT '自動排序時是否已手動微調'");
+        }
+
+        return true;
+    }
+
+    /**
      * 升級資料表引擎為 InnoDB、字元集為 utf8mb4，對齊關聯欄位型別並補齊查詢索引（可安全重跑）
      * @return bool
      */

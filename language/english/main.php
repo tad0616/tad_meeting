@@ -38,3 +38,5 @@ define('_MD_TADMEETIN_COMMA', ',');
 
 define('_MD_TADMEETIN_ORDERBY_OPT1', 'Automatic Sorting (in order of "Preferences")');
 define('_MD_TADMEETIN_ORDERBY_OPT2', 'Custom Sorting');
+define('_MD_TADMEETIN_ORDERBY_ADJUSTED', 'Automatic Sorting (manually adjusted)');
+define('_MD_TADMEETIN_RESET_SORT', 'Restore automatic sorting');

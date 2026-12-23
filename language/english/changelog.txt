@@ -1,3 +1,10 @@
+tad_meeting 3.5 (Unreleased)
+====================================
+1. Report order can now be fine-tuned manually in each meeting even when automatic sorting is used
+2. Added a "Restore automatic sorting" button to clear a meeting's manual adjustments
+3. In manually adjusted meetings, new reports and reports moved to another office are placed in a suitable position automatically
+4. Fixed saving an already open report form overwriting a newly adjusted order
+
 tad_meeting 3.4 (Released 2026-12-16)
 ====================================
 1. Web addresses in report content are now clickable links

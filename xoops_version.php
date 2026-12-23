@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADMEETIN_NAME;
 $xoops_ver             = defined('XOOPS_VERSION') ? preg_replace('/^XOOPS\s+/i', '', XOOPS_VERSION) : '0';
-$modversion['version'] = version_compare($xoops_ver, '2.5.11', '>=') ? '3.4.0-Stable' : '3.4';
+$modversion['version'] = version_compare($xoops_ver, '2.5.11', '>=') ? '3.5.0-Stable' : '3.5';
 $modversion['description'] = _MI_TADMEETIN_DESC;
 $modversion['author']      = _MI_TADMEETIN_AUTHOR;
 $modversion['credits']     = _MI_TADMEETIN_CREDITS;

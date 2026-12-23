@@ -6,6 +6,7 @@ CREATE TABLE `tad_meeting` (
   `tad_meeting_place` varchar(255) NOT NULL default '' COMMENT '會議地點',
   `tad_meeting_chairman` varchar(255) NOT NULL default '' COMMENT '會議主席',
   `tad_meeting_note` text NOT NULL COMMENT '相關補充說明',
+  `tad_meeting_manual_sort` tinyint(1) unsigned NOT NULL default '0' COMMENT '自動排序時是否已手動微調',
   PRIMARY KEY (`tad_meeting_sn`),
   KEY `idx_cate_datetime` (`tad_meeting_cate_sn`,`tad_meeting_datetime`),
   KEY `idx_datetime` (`tad_meeting_datetime`)

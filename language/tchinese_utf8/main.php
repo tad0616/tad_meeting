@@ -38,3 +38,5 @@ define('_MD_TADMEETIN_COMMA', '、');
 
 define('_MD_TADMEETIN_ORDERBY_OPT1', '自動排序（依據「處室設定」順序）');
 define('_MD_TADMEETIN_ORDERBY_OPT2', '自訂排序');
+define('_MD_TADMEETIN_ORDERBY_ADJUSTED', '自動排序（已手動微調）');
+define('_MD_TADMEETIN_RESET_SORT', '恢復自動排序');

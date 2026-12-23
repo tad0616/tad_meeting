@@ -403,6 +403,67 @@ function get_tad_meeting_cate($tad_meeting_cate_sn = '')
     return $data ?: null;
 }
 
+//會議內容是否採自動排序（依處室設定順序）
+function tad_meeting_is_auto_sort()
+{
+    global $xoopsModuleConfig;
+
+    return 'tad_meeting_data_sort' !== ($xoopsModuleConfig['orderby'] ?? '');
+}
+
+//自動排序且已手動微調的會議：將報告移至同處室最後一筆之後，無同處室則依處室設定順序插入
+function tad_meeting_place_data($tad_meeting_sn, $tad_meeting_data_sn)
+{
+    global $xoopsDB, $xoopsModuleConfig;
+
+    $tad_meeting_sn      = (int) $tad_meeting_sn;
+    $tad_meeting_data_sn = (int) $tad_meeting_data_sn;
+    $meeting             = get_tad_meeting($tad_meeting_sn);
+    if (!tad_meeting_is_auto_sort() || empty($meeting['tad_meeting_manual_sort'])) {
+        return;
+    }
+
+    //處室順位與 FIELD() 一致，不在設定內的處室為 0
+    $units = array_map('trim', explode(';', (string) ($xoopsModuleConfig['meeting_unit'] ?? '')));
+    $rank  = static function ($unit) use ($units) {
+        $key = array_search((string) $unit, $units, true);
+
+        return false === $key ? 0 : $key + 1;
+    };
+
+    $table  = $xoopsDB->prefix('tad_meeting_data');
+    $sql    = "SELECT `tad_meeting_data_sn`, `tad_meeting_data_unit` FROM `{$table}` WHERE `tad_meeting_sn` = ? ORDER BY `tad_meeting_data_sort`, `tad_meeting_data_sn`";
+    $result = Utility::query($sql, 'i', [$tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $rows   = [];
+    while (list($sn, $unit) = $xoopsDB->fetchRow($result)) {
+        $rows[(int) $sn] = (string) $unit;
+    }
+    if (!isset($rows[$tad_meeting_data_sn])) {
+        return;
+    }
+    $my_unit = $rows[$tad_meeting_data_sn];
+    unset($rows[$tad_meeting_data_sn]);
+
+    $same_pos = $rank_pos = 0;
+    $i        = 0;
+    foreach ($rows as $unit) {
+        $i++;
+        if ($unit === $my_unit) {
+            $same_pos = $i;
+        }
+        if ($rank($unit) <= $rank($my_unit)) {
+            $rank_pos = $i;
+        }
+    }
+    $order = array_keys($rows);
+    array_splice($order, $same_pos ?: $rank_pos, 0, [$tad_meeting_data_sn]);
+
+    $sql = "UPDATE `{$table}` SET `tad_meeting_data_sort` = ? WHERE `tad_meeting_data_sn` = ?";
+    foreach ($order as $key => $sn) {
+        Utility::query($sql, 'ii', [$key + 1, $sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    }
+}
+
 //列出所有tad_meeting_data資料
 function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = '')
 {
@@ -419,7 +480,9 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
     }
 
     $tad_meeting_sn = (int) $tad_meeting_sn;
-    if ('tad_meeting_data_sort' === ($xoopsModuleConfig['orderby'] ?? '')) {
+    $meeting        = get_tad_meeting($tad_meeting_sn);
+    //自訂排序，或自動排序但已手動微調的會議，皆依排序欄位
+    if (!tad_meeting_is_auto_sort() || !empty($meeting['tad_meeting_manual_sort'])) {
         $orderby = '`tad_meeting_data_sort`';
         $params  = [$tad_meeting_sn];
         $types   = 'i';

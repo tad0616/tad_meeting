@@ -62,6 +62,12 @@ switch ($op) {
         header("location: index.php?tad_meeting_sn={$tad_meeting_sn}");
         exit;
 
+    //恢復自動排序
+    case 'reset_tad_meeting_sort':
+        reset_tad_meeting_sort($tad_meeting_sn);
+        header("location: index.php?tad_meeting_sn={$tad_meeting_sn}");
+        exit;
+
     //下載檔案
     case 'tufdl':
         //下載前由檔案反查報告與會議分類，檢查觀看權限
@@ -103,10 +109,8 @@ require_once XOOPS_ROOT_PATH . '/footer.php';
 function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
 {
     global $xoopsTpl, $xoopsUser, $xoopsModuleConfig, $tad_meeting_adm;
-    $orderby = ($xoopsModuleConfig['orderby'] ?? '') == 'auto' ? _MD_TADMEETIN_ORDERBY_OPT1 : _MD_TADMEETIN_ORDERBY_OPT2;
     $xoopsTpl->assign('tad_meeting_sn', $tad_meeting_sn);
     $xoopsTpl->assign('tad_meeting_data_sn', $tad_meeting_data_sn);
-    $xoopsTpl->assign('orderby', $orderby);
     $xoopsTpl->assign('file_title', ($xoopsModuleConfig['file_title'] ?? ''));
 
     $all = get_tad_meeting($tad_meeting_sn);
@@ -117,6 +121,18 @@ function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     foreach ($all as $k => $v) {
         $$k = $v;
     }
+
+    //自動排序的會議可再手動微調，提示文字依目前狀態顯示
+    $auto_sort   = tad_meeting_is_auto_sort();
+    $manual_sort = $auto_sort && !empty($all['tad_meeting_manual_sort']);
+    if ($manual_sort) {
+        $orderby = _MD_TADMEETIN_ORDERBY_ADJUSTED;
+    } else {
+        $orderby = $auto_sort ? _MD_TADMEETIN_ORDERBY_OPT1 : _MD_TADMEETIN_ORDERBY_OPT2;
+    }
+    $xoopsTpl->assign('orderby', $orderby);
+    $xoopsTpl->assign('auto_sort', $auto_sort);
+    $xoopsTpl->assign('manual_sort', $manual_sort);
 
     //判斷目前使用者是否有：觀看會議內容
     $view_meeting = Utility::power_chk('view_meeting', $tad_meeting_cate_sn);
@@ -139,7 +155,7 @@ function show_one_tad_meeting($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     }
 
     //判斷目前使用者是否有：排序會議內容
-    $sort_meeting = ($xoopsModuleConfig['orderby'] ?? '') == 'auto' ? false : Utility::power_chk('sort_meeting', $tad_meeting_cate_sn);
+    $sort_meeting = Utility::power_chk('sort_meeting', $tad_meeting_cate_sn);
     $xoopsTpl->assign('sort_meeting', $sort_meeting);
 
     if (empty($tad_meeting_sn)) {
@@ -346,6 +362,23 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $xoopsTpl->assign('meeting_job', $meeting_job_arr);
 }
 
+//清除手動微調，恢復依處室設定順序自動排序
+function reset_tad_meeting_sort($tad_meeting_sn)
+{
+    global $xoopsDB;
+
+    $meeting = get_tad_meeting($tad_meeting_sn);
+    if (empty($meeting) || !Utility::power_chk('sort_meeting', $meeting['tad_meeting_cate_sn'])) {
+        redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+    }
+
+    //XOOPS表單安全檢查
+    tad_meeting_check_token('index.php');
+
+    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting') . '` SET `tad_meeting_manual_sort` = 0 WHERE `tad_meeting_sn` = ?';
+    Utility::query($sql, 'i', [(int) $tad_meeting_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+}
+
 //自動取得tad_meeting_data的最新排序
 function tad_meeting_data_max_sort()
 {
@@ -412,6 +445,7 @@ function insert_tad_meeting_data()
 
     //取得最後新增資料的流水編號
     $tad_meeting_data_sn = $xoopsDB->getInsertId();
+    tad_meeting_place_data($tad_meeting_sn, $tad_meeting_data_sn);
 
     $TadUpFiles = new TadUpFiles('tad_meeting');
     $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
@@ -450,7 +484,8 @@ function update_tad_meeting_data($tad_meeting_data_sn = '')
     $tad_meeting_data_content = Request::getString('tad_meeting_data_content');
     //更新時保留原報告者，不接受請求帶入的 uid
     $tad_meeting_data_uid = (int) $DBV['tad_meeting_data_uid'];
-    $tad_meeting_data_sort = Request::getInt('tad_meeting_data_sort');
+    //保留資料庫中的排序，避免表單舊值蓋掉剛調整的順序
+    $tad_meeting_data_sort = (int) $DBV['tad_meeting_data_sort'];
     $tad_meeting_data_date = date('Y-m-d H:i:s', xoops_getUserTimestamp(time()));
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_meeting_data') . '` SET
@@ -472,6 +507,11 @@ function update_tad_meeting_data($tad_meeting_data_sn = '')
         $tad_meeting_data_date,
         $tad_meeting_data_sn,
     ]) or Utility::web_error($sql, __FILE__, __LINE__);
+
+    //變更處室時，移至新處室的位置
+    if ($tad_meeting_data_unit !== (string) $DBV['tad_meeting_data_unit']) {
+        tad_meeting_place_data($DBV['tad_meeting_sn'], $tad_meeting_data_sn);
+    }
 
     $TadUpFiles = new TadUpFiles('tad_meeting');
     $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);

@@ -33,6 +33,6 @@ define('_MI_TADMEETIN_FILE_TITLE_DESC', '用於產生文件標題及檔名');
 define('_MI_TADMEETIN_FILE_TITLE_DEFAULT', 'OO市立OO國民小學OO學年度第O學期');
 
 define('_MI_TADMEETIN_ORDERBY', '會議內容排序方式');
-define('_MI_TADMEETIN_ORDERBY_DESC', '會用在所有報表及頁面上');
+define('_MI_TADMEETIN_ORDERBY_DESC', '會用在所有報表及頁面上；選擇自動排序時，仍可在各會議中手動微調順序');
 define('_MI_TADMEETIN_ORDERBY_OPT1', '自動排序（依據「處室設定」順序）');
 define('_MI_TADMEETIN_ORDERBY_OPT2', '自訂排序');

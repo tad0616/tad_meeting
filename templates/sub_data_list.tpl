@@ -6,6 +6,7 @@
                 function tadMeetingSaveSort(order) {
                     $.post("<{$xoops_url}>/modules/tad_meeting/tad_meeting_data_save_sort.php", order + "&tad_meeting_cate_sn=<{$tad_meeting_cate_sn|default:''|escape:'url'}>&XOOPS_TOKEN_REQUEST=<{$sort_token|default:''|escape:'url'}>", function(theResponse){
                         $("#tad_meeting_data_save_msg").html(theResponse);
+                        $("#tad_meeting_reset_sort").removeClass("d-none");
                     });
                 }
                 //只允許拖曳排序圖示，避免整段內容無法選取、複製或點選連結
@@ -32,6 +33,15 @@
     <{/if}>
 
     <div id="tad_meeting_data_save_msg" role="status" aria-live="polite"></div>
+
+    <{if $auto_sort|default:false and $sort_meeting|default:false}>
+        <form action="index.php" method="post" id="tad_meeting_reset_sort" class="text-end mb-3<{if !$manual_sort|default:false}> d-none<{/if}>">
+            <input type="hidden" name="op" value="reset_tad_meeting_sort">
+            <input type="hidden" name="tad_meeting_sn" value="<{$tad_meeting_sn|default:''|escape}>">
+            <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$sort_token|default:''|escape}>">
+            <button type="submit" class="btn btn-secondary"><{$smarty.const._MD_TADMEETIN_RESET_SORT}></button>
+        </form>
+    <{/if}>
 
     <div id="tad_meeting_data_sort" class="tm-report-list">
         <{foreach from=$all_data_content item=data}>
