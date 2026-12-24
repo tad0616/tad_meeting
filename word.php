@@ -64,7 +64,7 @@ $table->addCell(3100, $cellStyle)->addText($tad_meeting['tad_meeting_place'], $f
 $table->addCell(1500, $cellStyle)->addText(_MD_TADMEETIN_TAD_MEETING_CHAIRMAN, $headStyle, $paraStyle);
 $table->addCell(3100, $cellStyle)->addText($tad_meeting['tad_meeting_chairman'], $fontStyle, $paraStyle);
 $section->addTextBreak(1);
-$meeting_data = list_tad_meeting_data($tad_meeting_sn, 'return', 'file_text_url');
+$meeting_data = list_tad_meeting_data($tad_meeting_sn, 'return');
 
 $paragraphStyle     = ['indentLeft' => 550, 'spaceAfter' => 125];
 $listParagraphStyle = ['align' => 'left', 'spaceBefore' => '0', 'indentLeft' => 900];
@@ -79,13 +79,10 @@ foreach ($meeting_data as $i => $data) {
         $section->addText(htmlspecialchars($content), $contentfontStyle, $paragraphStyle);
     }
 
-    if ($data['list_file']) {
+    if ($data['files']) {
         $section->addTextBreak(1);
-        $list_file = explode(',', $data['list_file']);
-        foreach ($list_file as $list) {
-            if ($list) {
-                $section->addListItem(htmlspecialchars($list), 0, $contentfontStyle, $listStyle, $listParagraphStyle); //新增清單項目
-            }
+        foreach ($data['files'] as $file) {
+            $section->addListItem(htmlspecialchars("{$file['file_name']} : {$file['dl_url']}"), 0, $contentfontStyle, $listStyle, $listParagraphStyle); //新增清單項目
         }
     }
     $section->addTextBreak(1);

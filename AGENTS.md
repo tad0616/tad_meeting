@@ -2,7 +2,7 @@
 
 ## 模組概述
 
-- 用途：會議系統（tad_meeting 3.2）——依分類管理會議、會議報告（處室／職務／標題／內容／附檔）、分類層級權限（觀看／建立／填寫／排序）、會議列表區塊、站內搜尋，以及會議紀錄 PDF／Word 下載。依賴 tadtools（Utility、TadUpFiles、SweetAlert2、FormValidator、Ztree、CategoryHelper、EasyResponsiveTabs、TCPDF、PHPWord）。
+- 用途：會議系統（tad_meeting 3.2）——依分類管理會議、會議報告（處室／職務／標題／內容／附檔）、分類層級權限（觀看／建立／填寫／排序）、會議列表區塊、站內搜尋，以及會議紀錄 PDF／Word 下載。依賴 tadtools 4.1.3 以上（Utility、TadFiles、SweetAlert2、FormValidator、Ztree、CategoryHelper、EasyResponsiveTabs、TCPDF、PHPWord）。
 - 重要入口與目錄：
   - 前台：`index.php`（會議列表／單筆／會議與報告新增、修改、刪除、附檔下載 `op=tufdl`）、`function.php`（會議表單與 CRUD、報告列表）、`pdf.php`、`word.php`、`tad_meeting_data_save_sort.php`（報告排序 AJAX）
   - 後台：`admin/main.php`（分類樹、分類與會議 CRUD、分類權限）、`admin/power.php`（群組權限）、`admin/tad_meeting_cate_save_sort.php`、`admin/tad_meeting_cate_save_drag.php`（分類排序／拖曳 AJAX）
@@ -20,7 +20,7 @@
 | 模組版本、偏好設定、區塊、搜尋宣告 | `xoops_version.php` |
 | 資料表結構與升級 | `sql/mysql.sql`、`class/Update.php`、`include/onUpdate.php` |
 | 分類權限（view/create/post/sort_meeting） | `function.php`、`admin/main.php`、`admin/power.php`，並核對 tadtools `Utility::power_chk()`／`save_perm()` 實際原始碼 |
-| 附檔上傳／下載 | 核對 tadtools `TadUpFiles` 實際原始碼後再呼叫 |
+| 附檔上傳／下載 | `function.php` 的 `tad_meeting_files()`、`modules/tadtools/docs/TadFiles.md` |
 | 既有修補狀態 | `MODULE-CHECK.md`（若存在，先讀問題清單與最近一筆紀錄） |
 
 ## 編碼慣例

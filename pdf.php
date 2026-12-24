@@ -54,7 +54,7 @@ $pdf->MultiCell(60, 10, $tad_meeting['tad_meeting_chairman'], 1, 'C', false, 1, 
 
 $pdf->Ln(2);
 
-$meeting_data = list_tad_meeting_data($tad_meeting_sn, 'return', 'file_url');
+$meeting_data = list_tad_meeting_data($tad_meeting_sn, 'return');
 foreach ($meeting_data as $data) {
     $pdf->SetFont('droidsansfallback', '', 12, '', true); //設定字型
     $pdf->setCellHeightRatio(1);
@@ -65,10 +65,15 @@ foreach ($meeting_data as $data) {
     $tad_meeting_data_content = $data['tad_meeting_data_content'] ?: _MD_TADMEETIN_NONE;
     $pdf->MultiCell(172, 13, $tad_meeting_data_content, 0, 'J', false, 1, $pdf->GetX() + 8, null, true, 0, false, true);
 
-    if ($data['list_file']) {
+    if ($data['files']) {
+        $list_file = '';
+        foreach ($data['files'] as $file) {
+            $url        = htmlspecialchars($file['dl_url'], ENT_QUOTES, 'UTF-8');
+            $list_file .= '<li>' . htmlspecialchars($file['file_name'], ENT_QUOTES, 'UTF-8') . " : <a href=\"{$url}\">{$url}</a></li>";
+        }
         $pdf->SetFont('droidsansfallback', '', 10, '', true); //設定字型
         $pdf->setCellHeightRatio(1.5);
-        $pdf->writeHTMLCell(172, 13, $pdf->GetX(), $pdf->GetY(), $data['list_file'], 0, 1, false);
+        $pdf->writeHTMLCell(172, 13, $pdf->GetX(), $pdf->GetY(), "<ul>{$list_file}</ul>", 0, 1, false);
     } else {
         $pdf->Ln(2);
     }

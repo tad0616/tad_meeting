@@ -40,3 +40,4 @@ define('_MD_TADMEETIN_ORDERBY_OPT1', 'Automatic Sorting (in order of "Preference
 define('_MD_TADMEETIN_ORDERBY_OPT2', 'Custom Sorting');
 define('_MD_TADMEETIN_ORDERBY_ADJUSTED', 'Automatic Sorting (manually adjusted)');
 define('_MD_TADMEETIN_RESET_SORT', 'Restore automatic sorting');
+define('_MD_TADMEETIN_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');

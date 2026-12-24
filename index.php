@@ -2,7 +2,8 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 require __DIR__ . '/header.php';
@@ -71,16 +72,13 @@ switch ($op) {
     //下載檔案
     case 'tufdl':
         //下載前由檔案反查報告與會議分類，檢查觀看權限
-        $sql    = 'SELECT `col_sn` FROM `' . $xoopsDB->prefix('tad_meeting_files_center') . '` WHERE `files_sn` = ? AND `col_name` = ?';
-        $result = Utility::query($sql, 'is', [$files_sn, 'tad_meeting_data_sn']) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($tad_meeting_data_sn) = $xoopsDB->fetchRow($result) ?: [0];
-        $data    = $tad_meeting_data_sn ? get_tad_meeting_data($tad_meeting_data_sn) : null;
+        $file    = tad_meeting_files()->find($files_sn);
+        $data    = null !== $file && 'tad_meeting_data_sn' === $file->itemName ? get_tad_meeting_data($file->itemSn) : null;
         $meeting = !empty($data) ? get_tad_meeting($data['tad_meeting_sn']) : null;
         if (empty($meeting) || !Utility::power_chk('view_meeting', $meeting['tad_meeting_cate_sn'])) {
             redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
         }
-        $TadUpFiles = new TadUpFiles('tad_meeting');
-        $TadUpFiles->add_file_counter($files_sn, false);
+        tad_meeting_files()->downloadOrRedirect($files_sn);
         exit;
 
     default:
@@ -333,10 +331,8 @@ function tad_meeting_data_form($tad_meeting_sn = '', $tad_meeting_data_sn = '')
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();
 
-    $TadUpFiles = new TadUpFiles('tad_meeting');
-    $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
-    $up_tad_meeting_data_sn_form = $TadUpFiles->upform('list', 'up_tad_meeting_data_sn', '');
-    $xoopsTpl->assign('up_tad_meeting_data_sn_form', $up_tad_meeting_data_sn_form);
+    $attachment = tad_meeting_files()->item('tad_meeting_data_sn', $tad_meeting_data_sn ?: '');
+    $xoopsTpl->assign('up_tad_meeting_data_sn_form', $attachment->form('up_tad_meeting_data_sn', edit: 'list'));
 
     //加入Token安全機制
     require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
@@ -447,11 +443,19 @@ function insert_tad_meeting_data()
     $tad_meeting_data_sn = $xoopsDB->getInsertId();
     tad_meeting_place_data($tad_meeting_sn, $tad_meeting_data_sn);
 
-    $TadUpFiles = new TadUpFiles('tad_meeting');
-    $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
-    $TadUpFiles->upload_file('up_tad_meeting_data_sn', '', '', '', '', true, false);
+    tad_meeting_save_files($tad_meeting_sn, $tad_meeting_data_sn);
 
     return $tad_meeting_data_sn;
+}
+
+//儲存報告的附件；有檔案不符規定時，其他檔案仍會存入，再回到會議頁說明原因
+function tad_meeting_save_files($tad_meeting_sn, $tad_meeting_data_sn)
+{
+    try {
+        tad_meeting_files()->item('tad_meeting_data_sn', $tad_meeting_data_sn)->saveForm('up_tad_meeting_data_sn', description: '');
+    } catch (TadFilesException $e) {
+        redirect_header('index.php?tad_meeting_sn=' . (int) $tad_meeting_sn, 5, TadFiles::escape($e->getMessage()));
+    }
 }
 
 //更新tad_meeting_data某一筆資料
@@ -513,9 +517,7 @@ function update_tad_meeting_data($tad_meeting_data_sn = '')
         tad_meeting_place_data($DBV['tad_meeting_sn'], $tad_meeting_data_sn);
     }
 
-    $TadUpFiles = new TadUpFiles('tad_meeting');
-    $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
-    $TadUpFiles->upload_file('up_tad_meeting_data_sn', '', '', '', '', true, false);
+    tad_meeting_save_files($DBV['tad_meeting_sn'], $tad_meeting_data_sn);
 
     return $tad_meeting_data_sn;
 }

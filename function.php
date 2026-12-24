@@ -3,7 +3,7 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert2;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
 use XoopsModules\Tadtools\Utility;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
@@ -17,6 +17,17 @@ if (!isset($tad_meeting_adm)) {
 function tad_meeting_self()
 {
     return false !== strpos($_SERVER['SCRIPT_NAME'] ?? '', '/admin/') ? 'main.php' : 'index.php';
+}
+
+//附件工具，TadTools 版本不足時提示升級
+function tad_meeting_files()
+{
+    if (!class_exists(TadFiles::class)) {
+        xoops_loadLanguage('main', 'tad_meeting');
+        redirect_header(XOOPS_URL . '/', 5, _MD_TADMEETIN_NEED_TADTOOLS);
+    }
+
+    return TadFiles::module('tad_meeting');
 }
 
 //狀態變更操作須以 POST 送出並通過 XOOPS 安全權杖驗證
@@ -348,9 +359,8 @@ function delete_tad_meeting_data($tad_meeting_data_sn = '', $internal = false)
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_meeting_data') . '` WHERE `tad_meeting_data_sn` = ?';
     Utility::query($sql, 'i', [$tad_meeting_data_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $TadUpFiles = new TadUpFiles('tad_meeting');
-    $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
-    $TadUpFiles->del_files();
+    //前面已確認可以刪除整篇報告，其他人上傳的附件也一併刪除
+    tad_meeting_files()->item('tad_meeting_data_sn', $tad_meeting_data_sn)->deleteAll(force: true);
 }
 
 //以流水號取得某筆tad_meeting_data資料
@@ -464,14 +474,15 @@ function tad_meeting_place_data($tad_meeting_sn, $tad_meeting_data_sn)
     }
 }
 
-//列出所有tad_meeting_data資料
-function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = '')
+//列出所有tad_meeting_data資料；$mode 為 return 時回傳陣列供匯出使用，附件為名稱與網址（files）
+function list_tad_meeting_data($tad_meeting_sn = '', $mode = '')
 {
     global $xoopsDB, $xoopsTpl, $xoopsModuleConfig;
 
     $myts = \MyTextSanitizer::getInstance();
 
-    $TadUpFiles = new TadUpFiles('tad_meeting');
+    //匯出檔案內的附件網址要完整，並指向會檢查權限的下載頁
+    $attachments = tad_meeting_files()->with(downloadPage: 'return' === $mode ? XOOPS_URL . '/modules/tad_meeting/index.php' : '');
 
     $meeting_unit_arr = [];
     $meeting_unit     = explode(';', (string) ($xoopsModuleConfig['meeting_unit'] ?? ''));
@@ -524,12 +535,11 @@ function list_tad_meeting_data($tad_meeting_sn = '', $mode = '', $file_mode = ''
         $all_content[$i]['tad_meeting_data_date']         = $tad_meeting_data_date;
         $all_content[$i]['number2chinese']                = number2chinese($i);
 
-        $TadUpFiles->set_col('tad_meeting_data_sn', $tad_meeting_data_sn);
+        $attachment = $attachments->item('tad_meeting_data_sn', $tad_meeting_data_sn);
         if ('return' === $mode) {
-            $TadUpFiles->download_url     = XOOPS_URL . '/modules/tad_meeting/index.php?op=tufdl';
-            $all_content[$i]['list_file'] = $TadUpFiles->show_files('up_tad_meeting_data_sn', true, $file_mode, true, false, null, null, false);
+            $all_content[$i]['files'] = $attachment->links();
         } else {
-            $all_content[$i]['list_file'] = $TadUpFiles->show_files('up_tad_meeting_data_sn', true, 'filename', true, false, null, null, false);
+            $all_content[$i]['list_file'] = $attachment->render('filename', description: true);
         }
 
         $i++;
