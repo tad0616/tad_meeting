@@ -23,6 +23,12 @@ function tad_meeting_self()
 function tad_meeting_files()
 {
     if (!class_exists(TadFiles::class)) {
+        $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+        if (is_file($autoloader)) {
+            require $autoloader;
+        }
+    }
+    if (!class_exists(TadFiles::class)) {
         xoops_loadLanguage('main', 'tad_meeting');
         redirect_header(XOOPS_URL . '/', 5, _MD_TADMEETIN_NEED_TADTOOLS);
     }
