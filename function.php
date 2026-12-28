@@ -8,6 +8,13 @@ use XoopsModules\Tadtools\Utility;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
+if (!class_exists(Utility::class)) {
+    $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+    if (is_file($autoloader)) {
+        require_once $autoloader;
+    }
+}
+
 //判斷是否對該模組有管理權限
 if (!isset($tad_meeting_adm)) {
     $tad_meeting_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
@@ -25,7 +32,7 @@ function tad_meeting_files()
     if (!class_exists(TadFiles::class)) {
         $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
         if (is_file($autoloader)) {
-            require $autoloader;
+            require_once $autoloader;
         }
     }
     if (!class_exists(TadFiles::class)) {

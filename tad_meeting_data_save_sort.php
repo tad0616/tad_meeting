@@ -3,6 +3,14 @@ use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 require_once dirname(dirname(__DIR__)) . '/mainfile.php';
 
+if (!class_exists(Utility::class)) {
+    $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+    if (is_file($autoloader)) {
+        require_once $autoloader;
+    }
+}
+xoops_loadLanguage('main', 'tadtools');
+
 // 關閉除錯訊息
 header('HTTP/1.1 200 OK');
 $xoopsLogger->activated = false;
