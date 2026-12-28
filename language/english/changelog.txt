@@ -2,6 +2,7 @@ tad_meeting 3.6.1 (Released 2026-12-28)
 ====================================
 1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
 2. Fixed an issue where report and category drag-and-drop sorting could fail to find the utility class in certain environments
+3. Fixed module and TadTools class autoloading compatibility issues under XOOPS 2.7.7
 
 tad_meeting 3.6 (Released 2026-12-24)
 ====================================
