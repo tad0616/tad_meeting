@@ -2,6 +2,12 @@
 use XoopsModules\Tadtools\Utility;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+if (!class_exists('XoopsModules\Tadtools\Utility') && defined('XOOPS_ROOT_PATH') && file_exists(XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php')) {
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 require_once dirname(__DIR__) . '/function.php';
 
 //會議系統搜尋程式

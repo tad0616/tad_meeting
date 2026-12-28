@@ -2,7 +2,9 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\Utility;
 require dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
-
+if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
+    require_once dirname(__DIR__) . '/preloads/autoloader.php';
+}
 if (!class_exists(Utility::class)) {
     $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
     if (is_file($autoloader)) {
